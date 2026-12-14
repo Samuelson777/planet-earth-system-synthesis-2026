@@ -1,0 +1,1655 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Planet Earth: 2026 Multidisciplinary System Explorer</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Chosen Palette: Holocene Warm Alabaster & Deep Ocean Slate -->
+  <!-- Application Structure Plan: Designed a 6-module thematic interactive workbench (1. Origins & Deep Time, 2. Solid Earth & Geodynamo, 3. Fluid Envelopes & Cryosphere, 4. Biosphere & Biogeochemistry, 5. Anthroposphere & Planetary Boundaries 2026, 6. Earth Observation & Exoplanets) anchored by a persistent Planetary Vital Signs telemetry bar and sticky navigation. This non-linear, task-oriented architecture prevents excessive vertical scrolling while allowing users to either step sequentially through Earth's 4.54-billion-year narrative or jump directly to diagnostic dashboards, scientific controversy comparators (e.g., AMOC stability, geoneutrino heat partitioning, K2-18 b spectroscopy), and 2025–2026 Planetary Boundaries trackers. -->
+  <!-- Visualization & Content Choices: 1) Chronostratigraphic Matrix & Filter (Report Table 3 -> Organize/Change -> Interactive HTML/CSS timeline & filterable matrix -> Eon filtering -> Enables rapid synthesis across 4.54 Ga without clutter); 2) PREM Seismic & Density Profile (Report Table 2 -> Inform/Compare -> Multi-axis line chart + interactive depth explorer -> Depth slider & boundary jump buttons -> Visualizes CMB S-wave drop and 650 km IMIC anisotropy -> Chart.js Canvas); 3) Terrestrial Heat & Geoneutrino Comparator (Sec 3.2 -> Compare -> Stacked bar chart -> Model family comparison -> Contrasts KamLAND/Borexino ~20 TW radiogenic fit against High-Q models -> Chart.js Canvas); 4) EEI Surge & Radiative Forcing (Sec 4.1 -> Change/Inform -> Combo bar/line chart + interactive forcing toggle -> Toggle historical EEI vs 1750-2019 ERF components -> Highlights post-2015 doubling to 1.12 W/m² -> Chart.js Canvas); 5) Hydrosphere & Cryosphere Budgets (Table 4 & Sec 4.3 -> Inform/Compare -> Interactive Doughnut/Bar charts -> Total vs Freshwater toggle & ice-loss/GMSL charts -> Clarifies freshwater scarcity and deep-ocean sea-level residual -> Chart.js Canvas); 6) 2025 Carbon Budget & 550 GtC Biomass Census (Sec 5.1 & Table 5 -> Inform/Compare -> Stacked flux bar + zoomable Doughnut/Bar chart -> All Kingdoms vs Animal/Mammal zoom -> Highlights human/livestock dominance over wild mammals -> Chart.js Canvas); 7) Nine Planetary Boundaries & 16 Climate Tipping Points (Tables 6 & 7 -> Compare/Organize -> Polar transgression chart + sortable table + threshold range bar chart -> Category filters -> Spotlights 7 of 9 breached boundaries including 2025 Ocean Acidification and coral reef tipping -> Chart.js Canvas); 8) EO Fleet & Comparative Exoplanets (Tables 8 & 9 -> Organize/Compare -> Mission cards + Planet/Exoplanet scatter chart + Deep-time future slider -> Interactive mission/world inspection -> Connects JWST spectra and 1.08 Gyr biosphere lifespan -> Chart.js Canvas). -->
+  <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+  <style>
+    body {
+      background-color: #FAF8F5;
+      color: #1E293B;
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+    .chart-container {
+      position: relative;
+      width: 100%;
+      max-width: 680px;
+      margin-left: auto;
+      margin-right: auto;
+      height: 300px;
+      max-height: 380px;
+    }
+    @media (min-width: 768px) {
+      .chart-container {
+        height: 340px;
+      }
+    }
+    .nav-pill {
+      transition: all 0.18s ease;
+    }
+    .nav-pill.active {
+      background-color: #0F766E;
+      color: #FFFFFF;
+      box-shadow: 0 2px 6px rgba(15, 118, 110, 0.25);
+    }
+    .card-surface {
+      background-color: #FFFFFF;
+      border: 1px solid #E6E1D8;
+      border-radius: 0.875rem;
+      box-shadow: 0 1px 3px rgba(30, 41, 59, 0.04);
+    }
+    .subtle-surface {
+      background-color: #F4F0E8;
+      border: 1px solid #E6E1D8;
+    }
+    input[type="range"] {
+      accent-color: #0F766E;
+    }
+  </style>
+</head>
+<body class="overflow-x-hidden antialiased selection:bg-teal-100 selection:text-teal-900">
+
+  <header class="bg-white border-b border-stone-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold tracking-wide uppercase bg-teal-50 text-teal-800 border border-teal-200 mb-2">
+            <span>🌍</span>
+            <span>Multidisciplinary Earth System Review • November 2026 Synthesis</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-slate-900">
+            Planet Earth: Coupled Dynamics, Boundaries &amp; Deep-Time Habitability
+          </h1>
+          <p class="mt-1.5 text-sm sm:text-base text-slate-600 max-w-3xl">
+            Interactive synthesis of peer-reviewed geophysical, oceanographic, biogeochemical, and exoplanetary benchmarks (Samuelson G, Nov 2026) spanning 14 orders of magnitude in space and time.
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 text-xs text-slate-600 bg-stone-50 px-3.5 py-2.5 rounded-xl border border-stone-200">
+          <span class="font-semibold text-slate-800">Diagnostic Baseline:</span>
+          <span class="px-2 py-0.5 rounded bg-white border border-stone-200">PREM / WMM2025</span>
+          <span class="px-2 py-0.5 rounded bg-white border border-stone-200">GCB 2025</span>
+          <span class="px-2 py-0.5 rounded bg-white border border-stone-200">PHC 2025–2026</span>
+          <span class="px-2 py-0.5 rounded bg-white border border-stone-200">JWST Era</span>
+        </div>
+      </div>
+
+      <div class="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <button type="button" onclick="switchModule('origins')" class="text-left p-3.5 rounded-xl bg-stone-50 hover:bg-teal-50/60 border border-stone-200 hover:border-teal-300 transition group">
+          <div class="flex items-center justify-between text-xs font-medium text-slate-500">
+            <span>PLANETARY AGE &amp; MASS</span>
+            <span class="text-teal-700 font-semibold group-hover:translate-x-0.5 transition-transform">Explore →</span>
+          </div>
+          <div class="mt-1 text-xl font-bold text-slate-900">4.54 ± 0.05 Ga</div>
+          <div class="mt-0.5 text-xs text-slate-600">5.9722 × 10²⁴ kg • ρ = 5,513 kg/m³ (highest in Solar System)</div>
+        </button>
+
+        <button type="button" onclick="switchModule('interior')" class="text-left p-3.5 rounded-xl bg-stone-50 hover:bg-orange-50/60 border border-stone-200 hover:border-orange-300 transition group">
+          <div class="flex items-center justify-between text-xs font-medium text-slate-500">
+            <span>GEOTHERMAL HEAT ENGINE</span>
+            <span class="text-orange-700 font-semibold group-hover:translate-x-0.5 transition-transform">Explore →</span>
+          </div>
+          <div class="mt-1 text-xl font-bold text-slate-900">47 ± 2 TW</div>
+          <div class="mt-0.5 text-xs text-slate-600">~40% radiogenic (~20 TW) • Drives plate tectonics &amp; geodynamo</div>
+        </button>
+
+        <button type="button" onclick="switchModule('fluid')" class="text-left p-3.5 rounded-xl bg-stone-50 hover:bg-amber-50/60 border border-stone-200 hover:border-amber-300 transition group">
+          <div class="flex items-center justify-between text-xs font-medium text-slate-500">
+            <span>2025–2026 CLIMATE FORCING</span>
+            <span class="text-amber-700 font-semibold group-hover:translate-x-0.5 transition-transform">Explore →</span>
+          </div>
+          <div class="mt-1 text-xl font-bold text-slate-900">425.6 ppm CO₂</div>
+          <div class="mt-0.5 text-xs text-slate-600">+1.37 °C human warming • 1.12 W/m² EEI (571.3 TW net gain)</div>
+        </button>
+
+        <button type="button" onclick="switchModule('boundaries')" class="text-left p-3.5 rounded-xl bg-stone-50 hover:bg-rose-50/60 border border-stone-200 hover:border-rose-300 transition group">
+          <div class="flex items-center justify-between text-xs font-medium text-slate-500">
+            <span>PLANETARY BOUNDARIES</span>
+            <span class="text-rose-700 font-semibold group-hover:translate-x-0.5 transition-transform">Explore →</span>
+          </div>
+          <div class="mt-1 text-xl font-bold text-rose-700">7 of 9 Breached</div>
+          <div class="mt-0.5 text-xs text-slate-600">Ocean Acidification (Ω_arag = 2.84) newly breached in 2025</div>
+        </button>
+      </div>
+    </div>
+
+    <nav aria-label="Primary Earth System Modules" class="bg-stone-100/90 border-t border-stone-200 sticky top-0 z-30 backdrop-blur">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex items-center gap-2 overflow-x-auto">
+        <button type="button" data-nav="origins" onclick="switchModule('origins')" class="nav-pill active whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-700 hover:bg-white">
+          01. Origins &amp; Deep Time
+        </button>
+        <button type="button" data-nav="interior" onclick="switchModule('interior')" class="nav-pill whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-700 hover:bg-white">
+          02. Solid Earth &amp; Dynamo
+        </button>
+        <button type="button" data-nav="fluid" onclick="switchModule('fluid')" class="nav-pill whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-700 hover:bg-white">
+          03. Fluid Envelopes &amp; Ice
+        </button>
+        <button type="button" data-nav="biosphere" onclick="switchModule('biosphere')" class="nav-pill whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-700 hover:bg-white">
+          04. Biosphere &amp; Cycles
+        </button>
+        <button type="button" data-nav="boundaries" onclick="switchModule('boundaries')" class="nav-pill whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-700 hover:bg-white">
+          05. 2026 Boundaries &amp; Tipping
+        </button>
+        <button type="button" data-nav="exoplanets" onclick="switchModule('exoplanets')" class="nav-pill whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-700 hover:bg-white">
+          06. Satellites &amp; Exoplanets
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <main id="workspace-top" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+    <section id="module-origins" class="module-section space-y-6">
+      <div class="card-surface p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <span class="text-xs font-bold uppercase tracking-wider text-teal-700">Module 01 • Accretion, Lunar Torque &amp; Geochronology</span>
+          <span class="text-xs text-slate-500">ICS v2024/12–v2026/06 &amp; NASA NSSDCA Reference</span>
+        </div>
+        <h2 class="text-2xl font-bold text-slate-900">Planetary Formation, Theia &amp; Four Billion Years of Coupled Evolution</h2>
+        <p class="mt-2 text-sm sm:text-base text-slate-600 leading-relaxed">
+          This section examines how Planet Earth accreted <strong>4.54 ± 0.05 Ga</strong> within the inner protoplanetary disk, how a giant impact with the inner-Solar-System body <strong>Theia</strong> (~4.45 Ga) forged an obliquity-stabilizing Moon, and how tectonic, atmospheric, and biological revolutions co-evolved across Earth's four geological eons. Use the interactive chronostratigraphic filter below to trace coupled milestones from Hadean zircons to the Holocene, and inspect Earth's fundamental physical, orbital, and Milankovitch parameters.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="card-surface p-5 flex flex-col justify-between">
+          <div>
+            <div class="text-xs font-bold uppercase tracking-wide text-orange-700 mb-1">2025 Cosmochemical Breakthrough</div>
+            <h3 class="text-lg font-bold text-slate-900">Inner-Solar-System Origin of Theia</h3>
+            <p class="mt-2 text-sm text-slate-600 leading-relaxed">
+              High-precision <sup>176</sup>Lu–<sup>176</sup>Hf lunar zircon chronometry (Dauphas et al., 2025) dates lunar magma ocean solidification to <strong>4,429 ± 76 Ma</strong>. Resolving the long-standing terrestrial–lunar isotopic similarity paradox, nucleosynthetic isotope mass-balance calculations across Zr, Fe, and Mo (Hopp et al., 2025) demonstrate that <strong>all of Theia and most of proto-Earth originated in the inner Solar System</strong>—with Theia likely forming even closer to the Sun than proto-Earth.
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-stone-200 grid grid-cols-2 gap-2 text-xs">
+            <div class="p-2.5 rounded-lg bg-stone-50">
+              <div class="text-slate-500">Lunar Mass / Radius Ratio</div>
+              <div class="font-bold text-slate-900 mt-0.5">0.0123 M⊕ / 0.2725 R⊕</div>
+            </div>
+            <div class="p-2.5 rounded-lg bg-stone-50">
+              <div class="text-slate-500">Tidal Recession Rate</div>
+              <div class="font-bold text-slate-900 mt-0.5">3.8 cm/yr (→ 24 hr day)</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card-surface p-5 lg:col-span-2 flex flex-col justify-between">
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <span class="text-xs font-bold uppercase tracking-wide text-teal-700">Astronomical Climate Pacemaker</span>
+              <span class="text-xs px-2.5 py-0.5 rounded-full bg-teal-50 text-teal-800 font-medium">Milankovitch Orbital Cycles</span>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900">Lunar Obliquity Stabilization &amp; Pleistocene Ice-Age Pacemaking</h3>
+            <p class="mt-1.5 text-sm text-slate-600">
+              Lunar gravitational torque prevents chaotic axial tilt excursions, confining Earth's obliquity around <strong>23.44°</strong>. Select an orbital cycle below to inspect how quasi-periodic variations modulate high-northern-latitude summer insolation (~65° N) to pace glacial–interglacial cycles.
+            </p>
+            <div class="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <button type="button" onclick="selectMilankovitch('eccentricity')" id="mil-btn-eccentricity" class="mil-btn text-left p-3.5 rounded-xl border-2 border-teal-600 bg-teal-50/60 transition">
+                <div class="text-xs font-semibold text-teal-800">Orbital Eccentricity (e)</div>
+                <div class="text-base font-bold text-slate-900 mt-0.5">100 kyr &amp; 405 kyr</div>
+                <div class="text-xs text-slate-600 mt-1">Current: 0.0167 (range 0.005–0.058)</div>
+              </button>
+              <button type="button" onclick="selectMilankovitch('obliquity')" id="mil-btn-obliquity" class="mil-btn text-left p-3.5 rounded-xl border border-stone-200 bg-white hover:bg-stone-50 transition">
+                <div class="text-xs font-semibold text-slate-600">Axial Obliquity (ε)</div>
+                <div class="text-base font-bold text-slate-900 mt-0.5">41,000-yr Cycle</div>
+                <div class="text-xs text-slate-600 mt-1">Stabilized band: 22.1° to 24.5°</div>
+              </button>
+              <button type="button" onclick="selectMilankovitch('precession')" id="mil-btn-precession" class="mil-btn text-left p-3.5 rounded-xl border border-stone-200 bg-white hover:bg-stone-50 transition">
+                <div class="text-xs font-semibold text-slate-600">Climatic Precession</div>
+                <div class="text-base font-bold text-slate-900 mt-0.5">19–23 kyr Beats</div>
+                <div class="text-xs text-slate-600 mt-1">Perihelion (147.1M km) vs Aphelion</div>
+              </button>
+            </div>
+          </div>
+          <div id="milankovitch-detail" class="mt-4 p-3.5 rounded-xl subtle-surface text-sm text-slate-700">
+            <strong>Eccentricity Modulation:</strong> Earth's orbital departure from circularity varies over ~100,000-year and 405,000-year cycles (currently 0.0167 and decreasing), creating a ~3.4% seasonal distance variation between perihelion (147.095 × 10⁶ km) and aphelion (152.100 × 10⁶ km) and modulating the amplitude of climatic precession.
+          </div>
+        </div>
+      </div>
+
+      <div class="card-surface p-6">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-4">
+          <div>
+            <h3 class="text-lg font-bold text-slate-900">Coupled Chronostratigraphic Evolution of Planet Earth (4.54 Ga – Present)</h3>
+            <p class="text-sm text-slate-600">Filter by geological eon to examine simultaneous shifts in tectonics, atmosphere/climate, and life (ICS v2024/12–v2026/06).</p>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" onclick="filterChrono('ALL')" class="chrono-filter px-3 py-1.5 rounded-lg text-xs font-semibold bg-teal-700 text-white" data-eon="ALL">All Eons</button>
+            <button type="button" onclick="filterChrono('Hadean')" class="chrono-filter px-3 py-1.5 rounded-lg text-xs font-semibold bg-stone-100 text-slate-700 hover:bg-stone-200" data-eon="Hadean">Hadean</button>
+            <button type="button" onclick="filterChrono('Archean')" class="chrono-filter px-3 py-1.5 rounded-lg text-xs font-semibold bg-stone-100 text-slate-700 hover:bg-stone-200" data-eon="Archean">Archean</button>
+            <button type="button" onclick="filterChrono('Proterozoic')" class="chrono-filter px-3 py-1.5 rounded-lg text-xs font-semibold bg-stone-100 text-slate-700 hover:bg-stone-200" data-eon="Proterozoic">Proterozoic</button>
+            <button type="button" onclick="filterChrono('Phanerozoic')" class="chrono-filter px-3 py-1.5 rounded-lg text-xs font-semibold bg-stone-100 text-slate-700 hover:bg-stone-200" data-eon="Phanerozoic">Phanerozoic</button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto rounded-xl border border-stone-200">
+          <table class="min-w-full divide-y divide-stone-200 text-sm">
+            <thead class="bg-stone-50 text-left text-xs font-bold uppercase tracking-wider text-slate-600">
+              <tr>
+                <th class="px-4 py-3">Eon / Era</th>
+                <th class="px-4 py-3">Time Span</th>
+                <th class="px-4 py-3">Geodynamic &amp; Tectonic Regime</th>
+                <th class="px-4 py-3">Atmosphere, Ocean &amp; Climate</th>
+                <th class="px-4 py-3">Biosphere &amp; Macroevolution</th>
+              </tr>
+            </thead>
+            <tbody id="chrono-tbody" class="divide-y divide-stone-200 bg-white"></tbody>
+          </table>
+        </div>
+        <p class="mt-3 text-xs text-slate-500">
+          <strong>Stratigraphic Note:</strong> In March 2024, the ICS Subcommission on Quaternary Stratigraphy and IUGS voted not to ratify the Anthropocene as a formal epoch; the Holocene (11.7 ka–present) remains Earth's official epoch, while "Anthropocene" describes the scale of human planetary transformation.
+        </p>
+      </div>
+
+      <div class="card-surface p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+          <div>
+            <h3 class="text-lg font-bold text-slate-900">Fundamental Bulk Geophysical, Orbital &amp; Radiative Parameters</h3>
+            <p class="text-sm text-slate-600">Verified reference metrics from NASA NSSDCA (Nov 2024–2026) and analytical geophysical derivations.</p>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" onclick="filterBulkParams('ALL')" class="bulk-filter px-3 py-1.5 rounded-lg text-xs font-semibold bg-teal-700 text-white" data-cat="ALL">All (19)</button>
+            <button type="button" onclick="filterBulkParams('Bulk Physical')" class="bulk-filter px-3 py-1.5 rounded-lg text-xs font-semibold bg-stone-100 text-slate-700 hover:bg-stone-200" data-cat="Bulk Physical">Bulk Physical</button>
+            <button type="button" onclick="filterBulkParams('Orbital & Rotational')" class="bulk-filter px-3 py-1.5 rounded-lg text-xs font-semibold bg-stone-100 text-slate-700 hover:bg-stone-200" data-cat="Orbital & Rotational">Orbital &amp; Rotational</button>
+            <button type="button" onclick="filterBulkParams('Radiative & Satellite')" class="bulk-filter px-3 py-1.5 rounded-lg text-xs font-semibold bg-stone-100 text-slate-700 hover:bg-stone-200" data-cat="Radiative & Satellite">Radiative &amp; Lunar</button>
+          </div>
+        </div>
+        <div id="bulk-params-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+      </div>
+
+      <div class="flex justify-end">
+        <button type="button" onclick="switchModule('interior')" class="px-5 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-sm font-semibold shadow-sm transition">
+          Next: 02. Solid Earth &amp; Geodynamo →
+        </button>
+      </div>
+    </section>
+
+    <section id="module-interior" class="module-section hidden space-y-6">
+      <div class="card-surface p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <span class="text-xs font-bold uppercase tracking-wider text-orange-700">Module 02 • Seismology, Geoneutrinos, WMM2025 &amp; Tectonics</span>
+          <span class="text-xs text-slate-500">PREM Baseline • Phạm &amp; Tkalčić (2023) • KamLAND / Borexino</span>
+        </div>
+        <h2 class="text-2xl font-bold text-slate-900">Internal Structure, 47 TW Geothermal Engine &amp; Plate Tectonics</h2>
+        <p class="mt-2 text-sm sm:text-base text-slate-600 leading-relaxed">
+          This module probes Earth's concentric radial architecture from the crust to the solid innermost inner core (364 GPa, 13.09 g/cm³), constrained by global seismology and Earth's low normalized moment of inertia (<em>I / MR²</em> = 0.3308). Interact with the radial depth explorer to observe seismic wave jumps across the Moho, Core–Mantle Boundary, and Innermost Inner Core, compare radiogenic heat models constrained by geoneutrino detectors, and examine WMM2025 geomagnetic drift and plate-tectonic onset.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="card-surface p-6 lg:col-span-7 flex flex-col justify-between">
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+              <h3 class="text-lg font-bold text-slate-900">PREM Radial Seismic Velocities (Vp, Vs) &amp; Density Profile</h3>
+              <span class="text-xs px-2.5 py-0.5 rounded-full bg-orange-50 text-orange-800 font-semibold">0 – 6,371 km</span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-600 mb-4">
+              Notice how shear-wave velocity (<strong>Vs</strong>) drops to <strong>0.00 km/s</strong> across the Core–Mantle Boundary (2,891 km), proving the outer core is liquid, before reappearing (3.50 km/s) at the solid Inner Core Boundary (5,149.5 km).
+            </p>
+            <div class="chart-container">
+              <canvas id="premChart"></canvas>
+            </div>
+          </div>
+          <div class="mt-4 pt-3 border-t border-stone-200 text-xs text-slate-600 flex flex-wrap justify-between gap-2">
+            <span><strong>Key Finding:</strong> Fivefold-reverberating PKIKP waves reveal a ~650-km Innermost Inner Core (IMIC) ~4% slower at ~50° tilt.</span>
+            <span><strong>Outer Core Light Elements:</strong> ~10% (S ~12 wt% or O ~7–8 wt%).</span>
+          </div>
+        </div>
+
+        <div class="card-surface p-6 lg:col-span-5 flex flex-col justify-between">
+          <div>
+            <h3 class="text-lg font-bold text-slate-900">Interactive Radial Boundary Inspector</h3>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1">
+              Select a seismic discontinuity or drag the depth index to inspect local PREM physical properties and mineral phases.
+            </p>
+
+            <div class="mt-4">
+              <div class="flex justify-between text-xs font-semibold text-slate-700 mb-1">
+                <span>Layer Index: <span id="prem-depth-label" class="text-teal-700">2,891.0 km — Core–Mantle Boundary</span></span>
+              </div>
+              <input id="prem-slider" type="range" min="0" max="10" value="7" class="w-full cursor-pointer" oninput="updatePremInspector(this.value)" />
+              <div class="flex flex-wrap gap-1.5 mt-3">
+                <button type="button" onclick="updatePremInspector(3)" class="px-2.5 py-1 rounded text-xs font-medium bg-stone-100 hover:bg-teal-50 text-slate-700 border border-stone-200">Moho (24.4 km)</button>
+                <button type="button" onclick="updatePremInspector(5)" class="px-2.5 py-1 rounded text-xs font-medium bg-stone-100 hover:bg-teal-50 text-slate-700 border border-stone-200">400 km</button>
+                <button type="button" onclick="updatePremInspector(6)" class="px-2.5 py-1 rounded text-xs font-medium bg-stone-100 hover:bg-teal-50 text-slate-700 border border-stone-200">670 km</button>
+                <button type="button" onclick="updatePremInspector(7)" class="px-2.5 py-1 rounded text-xs font-medium bg-orange-100 hover:bg-orange-200 text-orange-900 border border-orange-300">CMB (2,891 km)</button>
+                <button type="button" onclick="updatePremInspector(8)" class="px-2.5 py-1 rounded text-xs font-medium bg-stone-100 hover:bg-teal-50 text-slate-700 border border-stone-200">ICB (5,149.5 km)</button>
+                <button type="button" onclick="updatePremInspector(9)" class="px-2.5 py-1 rounded text-xs font-medium bg-stone-100 hover:bg-teal-50 text-slate-700 border border-stone-200">IMIC (~5,721 km)</button>
+              </div>
+            </div>
+
+            <div id="prem-inspector-card" class="mt-4 p-4 rounded-xl subtle-surface space-y-3"></div>
+          </div>
+
+          <div class="mt-4 p-3 rounded-lg bg-amber-50/80 border border-amber-200 text-xs text-amber-950">
+            <strong>Active Debate:</strong> Inner-core nucleation age remains debated between ~0.5 Ga and ~3.0 Ga, with Ediacaran geomagnetic collapse (dipole plunging to 0.7 × 10²² A m² with 20–25 reversals/Myr) increasingly linked to inner-core crystallization.
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="card-surface p-6 lg:col-span-6 flex flex-col justify-between">
+          <div>
+            <h3 class="text-lg font-bold text-slate-900">Terrestrial Heat Budget (47 ± 2 TW) &amp; Geoneutrino Constraints</h3>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1 mb-4">
+              Comparison of Earth's ~47 TW surface heat flux (~92.1 mW/m²) partitioned between radiogenic decay (<sup>238</sup>U, <sup>235</sup>U, <sup>232</sup>Th, <sup>40</sup>K) and primordial secular cooling across competing models.
+            </p>
+            <div class="chart-container">
+              <canvas id="heatChart"></canvas>
+            </div>
+          </div>
+          <p class="mt-3 text-xs text-slate-600">
+            <strong>Takeaway:</strong> Combined KamLAND &amp; Borexino geoneutrino analyses favor <strong>~20 TW</strong> radiogenic power (~40% of total heat loss), disfavoring "High-Q" (&gt;25 TW) parameterized convection models at 99.76% confidence.
+          </p>
+        </div>
+
+        <div class="card-surface p-6 lg:col-span-6 flex flex-col justify-between space-y-4">
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-lg font-bold text-slate-900">Geodynamo (WMM2025) &amp; Plate Tectonics</h3>
+              <div class="inline-flex rounded-lg bg-stone-100 p-1 text-xs font-semibold">
+                <button type="button" id="geo-tab-dynamo" onclick="toggleGeoTab('dynamo')" class="px-3 py-1 rounded-md bg-white text-teal-800 shadow-sm">WMM2025 Dynamo</button>
+                <button type="button" id="geo-tab-tectonics" onclick="toggleGeoTab('tectonics')" class="px-3 py-1 rounded-md text-slate-600">Plate Tectonics</button>
+              </div>
+            </div>
+
+            <div id="geo-panel-dynamo" class="mt-4 space-y-3">
+              <p class="text-sm text-slate-600 leading-relaxed">
+                Liquid iron–nickel convection (conductivity 10⁵–10⁶ S/m) sustains Earth's dipolar magnetosphere (~8 × 10²² A m²). Under the <strong>US/UK World Magnetic Model 2025 (WMM2025)</strong> for 2025–2030:
+              </p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <div class="p-3 rounded-xl subtle-surface">
+                  <div class="text-slate-500">Geocentric Dipole Tilt</div>
+                  <div class="text-base font-bold text-slate-900 mt-0.5">9.21° to Spin Axis</div>
+                  <div class="text-slate-600 mt-0.5">Geomagnetic N. Pole: 80.85° N, 72.76° W</div>
+                </div>
+                <div class="p-3 rounded-xl subtle-surface">
+                  <div class="text-slate-500">North Magnetic Dip Pole</div>
+                  <div class="text-base font-bold text-slate-900 mt-0.5">85.762° N, 139.298° E</div>
+                  <div class="text-slate-600 mt-0.5">Drifting NNW at ~55 km/yr; SAA deepening</div>
+                </div>
+              </div>
+              <div class="p-3.5 rounded-xl bg-teal-50/70 border border-teal-200 text-xs text-teal-950 leading-relaxed">
+                <strong>Atmospheric Escape Nuance (Gunell et al., 2018):</strong> Intrinsic magnetic fields do not unconditionally reduce total atmospheric mass loss (~0.5–2 kg/s across Earth, Venus, and Mars) because polar-cusp and polar-wind ion escape channels offset reduced solar-wind pickup. Earth retains its atmosphere through combined high escape velocity (11.186 km/s), cold-trap condensation, and magnetic shielding against energetic particle chemistry.
+              </div>
+            </div>
+
+            <div id="geo-panel-tectonics" class="hidden mt-4 space-y-3">
+              <p class="text-sm text-slate-600 leading-relaxed">
+                Earth is the sole Solar System body with ~15 independently moving lithospheric plates. Elevated Archean mantle temperatures (~200 K hotter) hindered early subduction until a <strong>stagnant/plume-lid to global plate-tectonic transition</strong> occurred between <strong>3.2 and 2.3 Ga</strong> (maturing into a global network by ~3.0–2.2 Ga).
+              </p>
+              <div class="p-3.5 rounded-xl subtle-surface text-xs space-y-2">
+                <div class="font-bold text-slate-900">The Supercontinent Cycle (100–300 Myr Tenures):</div>
+                <div class="flex flex-wrap gap-1.5">
+                  <span class="px-2.5 py-1 rounded bg-white border border-stone-200">Ur (~3.0 Ga)</span>
+                  <span class="px-2.5 py-1 rounded bg-white border border-stone-200">Kenorland (~2.7–2.5 Ga)</span>
+                  <span class="px-2.5 py-1 rounded bg-white border border-stone-200">Nuna/Columbia (~1.6–1.4 Ga)</span>
+                  <span class="px-2.5 py-1 rounded bg-white border border-stone-200">Rodinia (~950–800 Ma)</span>
+                  <span class="px-2.5 py-1 rounded bg-white border border-stone-200">Pannotia (~620–580 Ma, debated)</span>
+                  <span class="px-2.5 py-1 rounded bg-teal-50 border border-teal-200 font-semibold text-teal-900">Pangaea (~325–200 Ma)</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-stone-200 flex justify-between items-center">
+            <button type="button" onclick="switchModule('origins')" class="text-xs font-semibold text-slate-600 hover:text-slate-900">← 01. Origins</button>
+            <button type="button" onclick="switchModule('fluid')" class="px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs sm:text-sm font-semibold transition">Next: 03. Fluid Envelopes &amp; Ice →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="module-fluid" class="module-section hidden space-y-6">
+      <div class="card-surface p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <span class="text-xs font-bold uppercase tracking-wider text-teal-700">Module 03 • Atmosphere, Oceans, Cryosphere &amp; Sea Level</span>
+          <span class="text-xs text-slate-500">Forster et al. (2026) • Mauritsen et al. (2025) • Pan et al. (2026) • GlaMBIE / Zemp et al. (2026)</span>
+        </div>
+        <h2 class="text-2xl font-bold text-slate-900">Fluid Envelopes: Radiative Energy Imbalance, Ocean Heat &amp; Cryosphere Loss</h2>
+        <p class="mt-2 text-sm sm:text-base text-slate-600 leading-relaxed">
+          Earth's gaseous and liquid envelopes redistribute intercepted solar power (173,549 TW) and sustain a ~33 K natural greenhouse effect above the 255.12 K radiative equilibrium temperature. Explore the post-2015 doubling of <strong>Earth's Energy Imbalance (1.12 W/m²; 571.3 TW)</strong>, inspect the global freshwater inventory, examine the scientific debate surrounding <strong>AMOC collapse</strong>, and track accelerating glacier and ice-sheet contributions to Global Mean Sea Level.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="card-surface p-6 lg:col-span-6 flex flex-col justify-between">
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <h3 class="text-lg font-bold text-slate-900">Earth's Energy Imbalance &amp; Radiative Forcing</h3>
+              <div class="inline-flex rounded-lg bg-stone-100 p-1 text-xs font-semibold">
+                <button type="button" id="eei-mode-trend" onclick="updateEeiChart('trend')" class="px-2.5 py-1 rounded-md bg-white text-teal-800 shadow-sm">EEI Surge</button>
+                <button type="button" id="eei-mode-erf" onclick="updateEeiChart('erf')" class="px-2.5 py-1 rounded-md text-slate-600">1750–2019 ERF</button>
+              </div>
+            </div>
+            <p id="eei-caption" class="text-xs sm:text-sm text-slate-600 mb-4">
+              Earth's Energy Imbalance (ASR − OLR) more than doubled over two decades to <strong>1.12 W/m²</strong> (2013–2025 mean; 571.3 TW, or 12× geothermal heat), peaking at <strong>1.80 W/m²</strong> in 2023.
+            </p>
+            <div class="chart-container">
+              <canvas id="eeiChart"></canvas>
+            </div>
+          </div>
+          <div class="mt-3 p-3 rounded-lg bg-rose-50/80 border border-rose-200 text-xs text-rose-950">
+            <strong>Observational Warning (Mauritsen et al., 2025):</strong> Legacy spaceborne broadband radiometers (CERES) are aging toward decommissioning, threatening continuity of Earth's most fundamental climate metric.
+          </div>
+        </div>
+
+        <div class="card-surface p-6 lg:col-span-6 flex flex-col justify-between">
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <h3 class="text-lg font-bold text-slate-900">Global Hydrosphere Inventory (1.386 × 10⁹ km³)</h3>
+              <div class="inline-flex rounded-lg bg-stone-100 p-1 text-xs font-semibold">
+                <button type="button" id="water-mode-fresh" onclick="updateWaterChart('fresh')" class="px-2.5 py-1 rounded-md bg-white text-teal-800 shadow-sm">Freshwater (2.53%)</button>
+                <button type="button" id="water-mode-all" onclick="updateWaterChart('all')" class="px-2.5 py-1 rounded-md text-slate-600">Total Hydrosphere</button>
+              </div>
+            </div>
+            <p id="water-caption" class="text-xs sm:text-sm text-slate-600 mb-4">
+              Only <strong>2.53%</strong> (35.03 × 10⁶ km³) of Earth's water is fresh—and <strong>98.8%</strong> of that freshwater is locked in ice sheets/glaciers (68.7%) or groundwater (30.1%).
+            </p>
+            <div class="chart-container">
+              <canvas id="waterChart"></canvas>
+            </div>
+          </div>
+          <div class="mt-3 grid grid-cols-3 gap-2 text-xs">
+            <div class="p-2.5 rounded-lg subtle-surface">
+              <div class="text-slate-500">2025 Ocean Heat Gain</div>
+              <div class="font-bold text-slate-900">+23 ± 8 ZJ (0–2 km)</div>
+            </div>
+            <div class="p-2.5 rounded-lg subtle-surface">
+              <div class="text-slate-500">Marine Heatwaves</div>
+              <div class="font-bold text-slate-900">65 days/yr (&gt;3× 1990s)</div>
+            </div>
+            <div class="p-2.5 rounded-lg subtle-surface">
+              <div class="text-slate-500">Atm. Water Turnover</div>
+              <div class="font-bold text-slate-900">&lt;10 days (12,900 km³)</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="card-surface p-6 lg:col-span-6 flex flex-col justify-between">
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <h3 class="text-lg font-bold text-slate-900">Cryosphere Mass Loss &amp; Sea-Level Acceleration</h3>
+              <div class="inline-flex rounded-lg bg-stone-100 p-1 text-xs font-semibold">
+                <button type="button" id="ice-mode-mass" onclick="updateIceChart('mass')" class="px-2.5 py-1 rounded-md bg-white text-teal-800 shadow-sm">Ice Loss (Gt/yr)</button>
+                <button type="button" id="ice-mode-gmsl" onclick="updateIceChart('gmsl')" class="px-2.5 py-1 rounded-md text-slate-600">GMSL Rate (mm/yr)</button>
+              </div>
+            </div>
+            <p id="ice-caption" class="text-xs sm:text-sm text-slate-600 mb-4">
+              In hydrological year 2025, mountain glaciers lost <strong>408 ± 132 Gt</strong> (1.1 ± 0.4 mm GMSL equivalent)—marking four straight years of loss across all 19 glacier regions (9,583 Gt cumulative since 1975).
+            </p>
+            <div class="chart-container">
+              <canvas id="iceChart"></canvas>
+            </div>
+          </div>
+          <p class="mt-3 text-xs text-slate-600">
+            <strong>Sea-Level Budget Closure:</strong> Post-2016 GMSL budget misclosure (~0.46–0.55 mm/yr) is largely explained by accelerating <strong>deep-ocean warming below 2,000 m</strong> (0.4 ± 0.15 mm/yr over 2005–2022, up from ~0.1 mm/yr in 1980–2010).
+          </p>
+        </div>
+
+        <div class="card-surface p-6 lg:col-span-6 flex flex-col justify-between">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wide text-amber-700">Active Scientific Controversy</span>
+            <h3 class="text-lg font-bold text-slate-900 mt-0.5">Atlantic Meridional Overturning Circulation (AMOC)</h3>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1">
+              Transporting ~17 Sv northward at 26.5° N (14× all global rivers combined), AMOC's 21st-century stability is sharply debated across empirical and modeling studies. Toggle between the two evidentiary pillars:
+            </p>
+
+            <div class="mt-3 grid grid-cols-2 gap-2">
+              <button type="button" id="amoc-btn-warning" onclick="selectAmocView('warning')" class="p-3 rounded-xl border-2 border-amber-600 bg-amber-50/70 text-left transition">
+                <div class="text-xs font-bold text-amber-900">Pillar A: Weakening &amp; Tipping Signals</div>
+                <div class="text-xs text-slate-600 mt-0.5">Caesar 2021 • Ditlevsen 2023/25 • van Westen 2024</div>
+              </button>
+              <button type="button" id="amoc-btn-stable" onclick="selectAmocView('stable')" class="p-3 rounded-xl border border-stone-200 bg-white hover:bg-stone-50 text-left transition">
+                <div class="text-xs font-bold text-teal-900">Pillar B: Wind-Driven Stabilization</div>
+                <div class="text-xs text-slate-600 mt-0.5">Terhaar et al. 2025 • Baker et al. 2025</div>
+              </button>
+            </div>
+
+            <div id="amoc-detail-box" class="mt-3 p-4 rounded-xl subtle-surface text-xs sm:text-sm text-slate-700 space-y-2 leading-relaxed">
+              <p><strong>Evidence for Decline &amp; Bifurcation:</strong> Paleoceanographic syntheses indicate an ~15% AMOC slowdown since the mid-20th century (weakest in &gt;1,000 years; Caesar et al., 2021), adjusted 2004–2024 RAPID data show −0.8 ± 0.7 Sv/decade, and physics-based freshwater export diagnostics at 34° S (van Westen et al., 2024) alongside statistical early-warning signals (Ditlevsen &amp; Ditlevsen, 2023; 2025 correction) warn of salt-advection bifurcation.</p>
+              <p><strong>Severe Risks if Triggered:</strong> NW European cooling (2–10 °C across weakening-to-collapse scenarios), up to ~30 cm US East Coast dynamic sea-level rise, southward tropical monsoon shifts, and Southern Ocean carbon release (~+0.2 °C global).</p>
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-stone-200 flex justify-between items-center mt-4">
+            <button type="button" onclick="switchModule('interior')" class="text-xs font-semibold text-slate-600 hover:text-slate-900">← 02. Solid Earth</button>
+            <button type="button" onclick="switchModule('biosphere')" class="px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs sm:text-sm font-semibold transition">Next: 04. Biosphere &amp; Cycles →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="module-biosphere" class="module-section hidden space-y-6">
+      <div class="card-surface p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Module 04 • Carbon, N–P–O–S Cycles, LUCA &amp; Biomass Census</span>
+          <span class="text-xs text-slate-500">Global Carbon Budget 2025 • Moody et al. (2024) • Bar-On et al. (2018) • WWF LPR 2024</span>
+        </div>
+        <h2 class="text-2xl font-bold text-slate-900">Biogeochemical Cycles &amp; Earth's 4.2-Billion-Year Living Biosphere</h2>
+        <p class="mt-2 text-sm sm:text-base text-slate-600 leading-relaxed">
+          From the Last Universal Common Ancestor (<strong>LUCA</strong>) at ~4.2 Ga to today's ~550 Gt C living biosphere, biological metabolism governs Earth's redox state and atmospheric composition. Inspect the <strong>2024–2025 Global Carbon Budget</strong> and remaining 1.5 °C warming allowance, explore the taxonomic distribution of global biomass (zooming into mammalian restructuring), and compare human perturbations across the nitrogen, phosphorus, oxygen, and sulfur cycles.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="card-surface p-6 lg:col-span-6 flex flex-col justify-between">
+          <div>
+            <h3 class="text-lg font-bold text-slate-900">2024–2025 Global Carbon Budget &amp; Remaining Warming Budgets</h3>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1 mb-4">
+              Anthropogenic CO₂ emissions totaled <strong>11.6 GtC/yr</strong> in 2024 and <strong>11.5 GtC/yr</strong> (42.2 GtCO₂/yr) in 2025, partitioned ~50% into the atmosphere, ~29% into oceans, and ~21% into land sinks.
+            </p>
+            <div class="chart-container">
+              <canvas id="carbonChart"></canvas>
+            </div>
+          </div>
+
+          <div class="mt-4 pt-3 border-t border-stone-200">
+            <div class="text-xs font-bold uppercase tracking-wide text-slate-600 mb-2">Remaining Carbon Budget from Jan 2026 (50% Likelihood)</div>
+            <div class="grid grid-cols-3 gap-2 text-xs">
+              <div class="p-2.5 rounded-lg bg-rose-50 border border-rose-200">
+                <div class="font-bold text-rose-900">1.5 °C Limit</div>
+                <div class="text-sm font-extrabold text-rose-700 mt-0.5">50 GtC (170 GtCO₂)</div>
+                <div class="text-rose-800 mt-0.5">~4 yrs at 2025 rate</div>
+              </div>
+              <div class="p-2.5 rounded-lg bg-amber-50 border border-amber-200">
+                <div class="font-bold text-amber-900">1.7 °C Limit</div>
+                <div class="text-sm font-extrabold text-amber-700 mt-0.5">145 GtC (525 GtCO₂)</div>
+                <div class="text-amber-800 mt-0.5">~12 yrs at 2025 rate</div>
+              </div>
+              <div class="p-2.5 rounded-lg bg-stone-100 border border-stone-200">
+                <div class="font-bold text-slate-800">2.0 °C Limit</div>
+                <div class="text-sm font-extrabold text-slate-900 mt-0.5">290 GtC (1,055 GtCO₂)</div>
+                <div class="text-slate-600 mt-0.5">~25 yrs at 2025 rate</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card-surface p-6 lg:col-span-6 flex flex-col justify-between">
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <h3 class="text-lg font-bold text-slate-900">Global Living Biomass Census (~550 Gt C)</h3>
+              <div class="inline-flex rounded-lg bg-stone-100 p-1 text-xs font-semibold">
+                <button type="button" id="bio-mode-all" onclick="updateBiomassChart('all')" class="px-2.5 py-1 rounded-md bg-white text-emerald-800 shadow-sm">All Kingdoms (550 GtC)</button>
+                <button type="button" id="bio-mode-animals" onclick="updateBiomassChart('animals')" class="px-2.5 py-1 rounded-md text-slate-600">Animal Zoom (2 GtC)</button>
+              </div>
+            </div>
+            <p id="biomass-caption" class="text-xs sm:text-sm text-slate-600 mb-4">
+              Terrestrial plants (~450 GtC, 82%) and subsurface bacteria (~70 GtC, 13%) dominate Earth's living carbon, whereas all animals represent just 2 GtC (~0.4%) and humans 0.06 GtC (~0.01%).
+            </p>
+            <div class="chart-container">
+              <canvas id="biomassChart"></canvas>
+            </div>
+          </div>
+          <p class="mt-3 text-xs text-slate-600">
+            <strong>Ecological Restructuring:</strong> Humans (0.06 GtC) plus livestock (0.10 GtC) account for <strong>~96% of all mammalian biomass</strong>, dwarfing wild mammals (0.007 GtC, ~4%), while domesticated poultry (~2.5–3×) outweighs all wild birds.
+          </p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="card-surface p-6 lg:col-span-7">
+          <h3 class="text-lg font-bold text-slate-900">Coupled Nitrogen, Phosphorus, Oxygen &amp; Sulfur Cycles</h3>
+          <p class="text-xs sm:text-sm text-slate-600 mt-1 mb-3">
+            Select a biogeochemical cycle to examine natural vs. anthropogenic fluxes and planetary-scale impacts:
+          </p>
+          <div class="flex flex-wrap gap-2 mb-4">
+            <button type="button" onclick="selectCycle('nitrogen')" id="cyc-btn-nitrogen" class="cyc-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-teal-700 text-white">Nitrogen (413 Tg N/yr)</button>
+            <button type="button" onclick="selectCycle('phosphorus')" id="cyc-btn-phosphorus" class="cyc-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-stone-100 text-slate-700 hover:bg-stone-200">Phosphorus (18.2 Tg P/yr)</button>
+            <button type="button" onclick="selectCycle('oxygen')" id="cyc-btn-oxygen" class="cyc-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-stone-100 text-slate-700 hover:bg-stone-200">Oxygen &amp; NPP (104.9 GtC/yr)</button>
+            <button type="button" onclick="selectCycle('sulfur')" id="cyc-btn-sulfur" class="cyc-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-stone-100 text-slate-700 hover:bg-stone-200">Sulfur &amp; Aerosols</button>
+          </div>
+          <div id="cycle-detail-panel" class="p-4 rounded-xl subtle-surface text-sm text-slate-700 space-y-2 leading-relaxed"></div>
+        </div>
+
+        <div class="card-surface p-6 lg:col-span-5 flex flex-col justify-between">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wide text-rose-700">Deep-Time Origin &amp; Modern Crisis</span>
+            <h3 class="text-lg font-bold text-slate-900 mt-0.5">LUCA (~4.2 Ga) to Sixth Extinction Risk</h3>
+            <div class="mt-3 space-y-2.5 text-xs text-slate-700">
+              <div class="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200">
+                <strong>LUCA Reconstructed (Moody et al., 2024):</strong> Dated to ~4.2 Ga (95% CI: 4.09–4.33 Ga), LUCA had a ~2.75 Mb genome (~2,657 proteins), Wood–Ljungdahl acetogenesis, NiFe hydrogenases, and early CRISPR–Cas antiviral immunity.
+              </div>
+              <div class="p-3 rounded-xl bg-rose-50/70 border border-rose-200">
+                <strong>Biodiversity Crisis Indicators:</strong> Of ~8.74 ± 1.3M eukaryotic species (~86% terrestrial &amp; ~91% marine undescribed), <strong>~1 million species</strong> are threatened (IPBES), monitored vertebrate populations fell <strong>73% (1970–2020)</strong> (WWF 2024), and modern extinctions run at <strong>100–1,000 E/MSY</strong> (100–1,000× background)—approaching Big Five (&ge;75% species loss) levels within centuries if unchecked.
+              </div>
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-stone-200 flex justify-between items-center mt-4">
+            <button type="button" onclick="switchModule('fluid')" class="text-xs font-semibold text-slate-600 hover:text-slate-900">← 03. Fluid Envelopes</button>
+            <button type="button" onclick="switchModule('boundaries')" class="px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs sm:text-sm font-semibold transition">Next: 05. 2026 Boundaries &amp; Tipping →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="module-boundaries" class="module-section hidden space-y-6">
+      <div class="card-surface p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <span class="text-xs font-bold uppercase tracking-wider text-rose-700">Module 05 • State of the Planet in 2026</span>
+          <span class="text-xs text-slate-500">Planetary Health Check 2025–2026 • Global Tipping Points Report 2025 • Elhacham et al. (2020)</span>
+        </div>
+        <h2 class="text-2xl font-bold text-slate-900">The Technosphere, Seven Breached Planetary Boundaries &amp; 16 Tipping Elements</h2>
+        <p class="mt-2 text-sm sm:text-base text-slate-600 leading-relaxed">
+          Humanity's physical technosphere (~30 Tt total mass; active dry stock surpassing Earth's ~1.1 Tt living dry biomass around 2020) has propelled Earth outside its 11,700-year Holocene stability envelope. Following the 2025 breach of <strong>Ocean Acidification</strong>, <strong>seven of nine Planetary Boundaries</strong> are now transgressed. Explore the normalized boundary status chart, inspect each control variable, and compare warming thresholds across all 16 climate tipping elements.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <div class="card-surface p-4">
+          <div class="text-xs font-semibold text-slate-500">PHYSICAL TECHNOSPHERE</div>
+          <div class="text-xl font-bold text-slate-900 mt-1">~30 Trillion Tonnes</div>
+          <div class="text-xs text-slate-600 mt-1">11.1 Tt urban (2.5% land) • Plastics &gt; all animal biomass</div>
+        </div>
+        <div class="card-surface p-4">
+          <div class="text-xs font-semibold text-slate-500">WARMEST 3-YR RECORD</div>
+          <div class="text-xl font-bold text-rose-700 mt-1">+1.48 ± 0.13 °C</div>
+          <div class="text-xs text-slate-600 mt-1">2024: +1.55 °C • 2025: +1.44 °C • Jan–Sep 2026: +1.47 °C</div>
+        </div>
+        <div class="card-surface p-4">
+          <div class="text-xs font-semibold text-slate-500">ANTHROPOGENIC WARMING RATE</div>
+          <div class="text-xl font-bold text-orange-700 mt-1">0.27 °C / decade</div>
+          <div class="text-xs text-slate-600 mt-1">1.37 °C in 2025 • Long-term 1.5 °C projected ~2030</div>
+        </div>
+        <div class="card-surface p-4">
+          <div class="text-xs font-semibold text-slate-500">2024 TOTAL GHG EMISSIONS</div>
+          <div class="text-xl font-bold text-slate-900 mt-1">56.8 GtCO₂e</div>
+          <div class="text-xs text-slate-600 mt-1">2015–2024 mean: 54.6 GtCO₂e/yr • Land max +1.92 °C</div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="card-surface p-6 lg:col-span-6 flex flex-col justify-between">
+          <div>
+            <h3 class="text-lg font-bold text-slate-900">Nine Planetary Boundaries Status (PHC 2025–2026)</h3>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1 mb-4">
+              Normalized pressure index (1.0 = Safe Boundary threshold). Seven boundaries exceed 1.0 (all worsening); only Atmospheric Aerosols (0.063 ΔAOD) and Stratospheric Ozone (285–286 DU) remain inside the Safe Operating Space.
+            </p>
+            <div class="chart-container">
+              <canvas id="pbChart"></canvas>
+            </div>
+          </div>
+          <p class="mt-3 text-xs text-slate-600">
+            <strong>2025–2026 Update:</strong> Ocean Acidification crossed its safe limit (Ω_arag = 2.86 → <strong>2.84</strong> in 2025; ~30–40% acidity rise), while PHC 2026 warns Amazon deforestation + heating risks shifting up to 70% of the forest toward dry savanna.
+          </p>
+        </div>
+
+        <div class="card-surface p-6 lg:col-span-6 flex flex-col justify-between">
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <h3 class="text-lg font-bold text-slate-900">16 Climate Tipping Elements: Warming Thresholds</h3>
+              <select id="tipping-filter" onchange="updateTippingChart(this.value)" class="text-xs font-semibold bg-stone-100 border border-stone-300 rounded-lg px-2.5 py-1.5 text-slate-800">
+                <option value="ALL">All 16 Elements</option>
+                <option value="Global Core">Global Core (9)</option>
+                <option value="Regional Impact">Regional Impact (7)</option>
+                <option value="LOW">Lowest Threshold (&le;2.0 °C)</option>
+              </select>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-600 mb-4">
+              Central warming thresholds (°C above pre-industrial; Armstrong McKay et al., 2022) relative to 2025 human warming (1.37 °C) and current policies (~2.7 °C). <strong>Low-latitude coral reefs (1.5 °C)</strong> are already crossing their tipping point in 2025 (Lenton et al., 2025).
+            </p>
+            <div class="chart-container">
+              <canvas id="tippingChart"></canvas>
+            </div>
+          </div>
+          <p class="mt-3 text-xs text-slate-600">
+            <strong>Critical Note:</strong> Thwaites Glacier's grounding line is retreating at ~1 km/yr (~30 km from a key subglacial ridge), and &gt;160 assessed scientists judge AMOC collapse risk to emerge below 2 °C.
+          </p>
+        </div>
+      </div>
+
+      <div class="card-surface p-6">
+        <h3 class="text-lg font-bold text-slate-900 mb-1">Quantitative Ledger of Earth's Nine Planetary Boundaries (2025–2026)</h3>
+        <p class="text-sm text-slate-600 mb-4">Complete control variable metrics from the Potsdam Institute for Climate Impact Research (PHC 2025 &amp; 2026) and Global Carbon Budget 2025.</p>
+        <div class="overflow-x-auto rounded-xl border border-stone-200">
+          <table class="min-w-full divide-y divide-stone-200 text-xs sm:text-sm">
+            <thead class="bg-stone-50 text-left text-xs font-bold uppercase tracking-wider text-slate-600">
+              <tr>
+                <th class="px-4 py-3">Planetary Boundary</th>
+                <th class="px-4 py-3">Control Variable</th>
+                <th class="px-4 py-3">Safe Boundary</th>
+                <th class="px-4 py-3">High-Risk Line</th>
+                <th class="px-4 py-3">2025–2026 Observed</th>
+                <th class="px-4 py-3">Status &amp; Trend</th>
+              </tr>
+            </thead>
+            <tbody id="pb-tbody" class="divide-y divide-stone-200 bg-white"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="flex justify-between items-center">
+        <button type="button" onclick="switchModule('biosphere')" class="text-xs font-semibold text-slate-600 hover:text-slate-900">← 04. Biosphere &amp; Cycles</button>
+        <button type="button" onclick="switchModule('exoplanets')" class="px-5 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-sm font-semibold shadow-sm transition">
+          Next: 06. Satellites &amp; Exoplanets →
+        </button>
+      </div>
+    </section>
+
+    <section id="module-exoplanets" class="module-section hidden space-y-6">
+      <div class="card-surface p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <span class="text-xs font-bold uppercase tracking-wider text-teal-700">Module 06 • Earth Observation Fleet, Comparative Planetology &amp; Deep-Time Future</span>
+          <span class="text-xs text-slate-500">SWOT • PACE • EarthCARE • BIOMASS • NISAR • JWST Era • Ozaki &amp; Reinhard (2021)</span>
+        </div>
+        <h2 class="text-2xl font-bold text-slate-900">Next-Generation Earth Observation, Exoplanet Benchmarks &amp; Earth's Future</h2>
+        <p class="mt-2 text-sm sm:text-base text-slate-600 leading-relaxed">
+          Closing Earth's carbon, energy, and ice-sheet uncertainties depends on an international constellation of radar, lidar, and spectrometer missions launched across 2022–2026. Placed alongside Venus, Mars, and JWST-observed exoplanets (TRAPPIST-1 e, Proxima Centauri b, K2-18 b), Earth also serves as astrobiology's Rosetta Stone—yet its oxygenated biosphere occupies a finite evolutionary window of <strong>1.08 ± 0.14 Gyr</strong> before solar brightening triggers CO₂ starvation.
+        </p>
+      </div>
+
+      <div class="card-surface p-6">
+        <h3 class="text-lg font-bold text-slate-900">2022–2026 Flagship Earth Observation Constellation</h3>
+        <p class="text-sm text-slate-600 mt-1 mb-4">Click any satellite mission to inspect its sensor physics, orbital parameters, and core Earth-system diagnostic role.</p>
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 mb-4" id="mission-buttons"></div>
+        <div id="mission-detail-card" class="p-5 rounded-xl subtle-surface"></div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="card-surface p-6 lg:col-span-6 flex flex-col justify-between">
+          <div>
+            <h3 class="text-lg font-bold text-slate-900">Comparative Planetology: Solar System &amp; JWST Exoplanets</h3>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1 mb-4">
+              Mass (<em>M</em><sub>⊕</sub>) vs. Radius (<em>R</em><sub>⊕</sub>) and equilibrium/surface thermal regimes across inner Solar System worlds and habitable-zone exoplanets.
+            </p>
+            <div class="chart-container">
+              <canvas id="exoChart"></canvas>
+            </div>
+          </div>
+          <div class="mt-3 p-3 rounded-lg bg-teal-50/70 border border-teal-200 text-xs text-teal-950 leading-relaxed">
+            <strong>JWST Spectroscopic Lessons (2023–2026):</strong> No thick secondary atmosphere is yet confirmed on an M-dwarf rocky planet (TRAPPIST-1 e ruled out H₂-dominated envelopes). On sub-Neptune <strong>K2-18 b</strong> (8.63 M⊕, 2.61 R⊕), CH₄ and CO₂ detections can be explained by a lifeless gas-rich mini-Neptune (Wogan et al., 2024), while 2025–2026 reanalyses find insufficient evidence for DMS/DMDS biosignatures. Testing the carbonate–silicate thermostat statistically requires ~83 habitable-zone Earth-like exoplanets.
+          </div>
+        </div>
+
+        <div class="card-surface p-6 lg:col-span-6 flex flex-col justify-between">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wide text-orange-700">Deep-Time Astrophysical Trajectory</span>
+            <h3 class="text-lg font-bold text-slate-900 mt-0.5">The 1.08 ± 0.14 Gyr Lifespan of Earth's O₂ Biosphere</h3>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1">
+              Paradoxically, the carbonate–silicate weathering thermostat that kept Earth habitable under a Faint Young Sun will eventually starve land plants of CO₂ as the Sun brightens. Drag the future timeline slider to explore Earth's modeled trajectory (Ozaki &amp; Reinhard, 2021; Schröder &amp; Connon Smith, 2008):
+            </p>
+
+            <div class="mt-4">
+              <div class="flex justify-between text-xs font-semibold text-slate-700 mb-1">
+                <span>Future Epoch: <span id="future-stage-title" class="text-teal-700">+1.08 ± 0.14 Gyr — Rapid Atmospheric Deoxygenation</span></span>
+              </div>
+              <input id="future-slider" type="range" min="0" max="4" value="2" class="w-full cursor-pointer" oninput="updateFutureTimeline(this.value)" />
+              <div class="flex justify-between text-[11px] text-slate-500 mt-1">
+                <span>Present</span>
+                <span>+0.5–1 Gyr</span>
+                <span>+1.08 Gyr</span>
+                <span>+2.0 Gyr</span>
+                <span>+5–7 Gyr</span>
+              </div>
+            </div>
+
+            <div id="future-detail-card" class="mt-4 p-4 rounded-xl subtle-surface text-xs sm:text-sm text-slate-700 leading-relaxed"></div>
+          </div>
+
+          <div class="mt-4 p-3 rounded-lg bg-stone-50 border border-stone-200 text-xs text-slate-600">
+            <strong>Astrobiological Implication:</strong> Earth's strongly oxygenated, remotely detectable biosignature window spans only a fraction of its total habitable history—crucial context for interpreting exoplanet surveys.
+          </div>
+        </div>
+      </div>
+
+      <div class="card-surface p-6">
+        <h3 class="text-lg font-bold text-slate-900 mb-1">Eight Priority Research Frontiers in Earth &amp; Planetary System Science</h3>
+        <p class="text-sm text-slate-600 mb-4">Key unresolved empirical and theoretical questions identified across the November 2026 synthesis.</p>
+        <div id="frontiers-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+      </div>
+
+      <div class="flex justify-between items-center">
+        <button type="button" onclick="switchModule('boundaries')" class="text-xs font-semibold text-slate-600 hover:text-slate-900">← 05. 2026 Boundaries &amp; Tipping</button>
+        <button type="button" onclick="switchModule('origins')" class="px-4 py-2 rounded-xl bg-stone-800 hover:bg-slate-900 text-white text-xs sm:text-sm font-semibold transition">Return to 01. Origins &amp; Deep Time ↑</button>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="border-t border-stone-200 bg-white mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-slate-500">
+      <div>
+        <strong class="text-slate-700">Planet Earth: A Multidisciplinary Synthesis (November 2026)</strong> — Author: SAMUELSON G.
+      </div>
+      <div>
+        Synthesizing NASA NSSDCA, PREM, WMM2025, WMO, GCB 2025, IMBIE, GlaMBIE, PHC 2025–2026, ICS &amp; JWST Benchmarks.
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const REPORT_DATA = {
+      milankovitch: {
+        eccentricity: "<strong>Eccentricity Modulation:</strong> Earth's orbital departure from circularity varies over ~100,000-year and 405,000-year cycles (currently 0.0167 and decreasing; full span ~0.005 to ~0.058), creating a ~3.4% seasonal distance variation between perihelion (147.095 × 10⁶ km) and aphelion (152.100 × 10⁶ km) and modulating the climatic impact of precession.",
+        obliquity: "<strong>Obliquity Stabilization (23.44°):</strong> Gravitational torque from Earth's unusually large Moon confines axial tilt within a narrow 22.1° to 24.5° oscillation over a 41,000-year cycle, preventing the chaotic obliquity swings that would otherwise destabilize planetary climate and seasonal insolation.",
+        precession: "<strong>Climatic Precession (19–23 kyr):</strong> Axial wobble combined with apsidal advance shifts the season of perihelion over 19,000- to 23,000-year beats, altering summer insolation intensity at ~65° N and acting with obliquity and eccentricity as the astronomical pacemaker of Pleistocene ice ages (Hays et al., 1976)."
+      },
+      chrono: [
+        { eon: "Hadean", era: "Hadean Eon", span: "~4.54–4.00 Ga", geo: "Accretion, Theia Giant Impact (~4.45 Ga), magma ocean solidification, 4.404 Ga Jack Hills zircons", clim: "Impact-degassed atmosphere; liquid oceans condensed by ~4.3–4.4 Ga under Faint Young Sun (~75% S₀ at 3.8 Ga)", bio: "Abiogenesis & rapid ecosystem assembly; LUCA dated to ~4.2 Ga (95% CI: 4.09–4.33 Ga; anaerobic, Wood–Ljungdahl metabolism)" },
+        { eon: "Archean", era: "Archean Eon", span: "4.00–2.50 Ga", geo: "Acasta Gneiss (~4.0 Ga), Isua (~3.8 Ga); stagnant/sluggish lid transitioning to global plate tectonics (3.2–2.3 Ga); Ur & Kenorland", clim: "Anoxic (<10⁻⁵ PAL O₂, MIF-S preserved); CH₄–CO₂ greenhouse; rapid subaerial landmass emergence ~2.5 Ga", bio: "Divergence of Bacteria & Archaea; early stromatolites; oxygenic photosynthesis active by ~2.95 Ga" },
+        { eon: "Proterozoic", era: "Paleoproterozoic", span: "2.50–1.60 Ga", geo: "Global plate tectonics demonstrably active (~2.2 Ga); assembly of Nuna/Columbia (~1.6–1.4 Ga)", clim: "Great Oxidation Event (GOE, ~2.4 Ga); MIF-S vanishes; CH₄ collapse triggers Siderian Snowball Earth glaciations", bio: "Aerobic respiration; emergence of eukaryotes via Asgard archaeal endosymbiosis" },
+        { eon: "Proterozoic", era: "Mesoproterozoic", span: "1.60–1.00 Ga", geo: "Nuna tenure and breakup; Rodinia initiation ('Boring Billion' relative tectonic/climatic stability)", clim: "Intermediate O₂, Proterozoic glacial gap (~1.5 Gyr free of widespread glaciation)", bio: "Sluggish mid-Proterozoic biosphere and early eukaryotic persistence" },
+        { eon: "Proterozoic", era: "Neoproterozoic", span: "1.00–0.5388 Ga", geo: "Rodinia breakup, debated Pannotia (620–580 Ma); Ediacaran ultra-low geomagnetic field & inner-core nucleation", clim: "Cryogenian Snowball Earth: Sturtian (717–660 Ma) & Marinoan (~650–635 Ma); Neoproterozoic Oxidation Event (NOE)", bio: "Ediacaran biota; ecological radiation toward macroscopic metazoans" },
+        { eon: "Phanerozoic", era: "Paleozoic", span: "538.8–251.9 Ma", geo: "Assembly of Pangaea (~325 Ma); Appalachian/Variscan orogenies; Gondwanan icehouse (335–260 Ma)", clim: "Modern-like O₂ achieved after land plant colonization (~470 Ma); Carboniferous coal swamps; End-Permian hothouse/anoxia", bio: "Cambrian Explosion; vascular plants, fishes, tetrapods; 3 Big Five extinctions (End-Ordovician, Late Devonian, End-Permian 95–96% spp.)" },
+        { eon: "Phanerozoic", era: "Mesozoic", span: "251.9–66.0 Ma", geo: "Pangaea rifting in Jurassic; opening of Atlantic Ocean; Alpine orogeny begins; Deccan volcanism", clim: "Warm greenhouse climate, elevated sea level, chalk seas; End-Cretaceous Yucatán bolide impact winter", bio: "Age of Reptiles (dinosaurs), early mammals, birds, angiosperms; End-Triassic & End-Cretaceous (K–Pg, 76% spp.) extinctions" },
+        { eon: "Phanerozoic", era: "Cenozoic", span: "66.0 Ma–Present", geo: "India–Asia collision & Himalayan/Alpine uplift; Messinian salinity crisis", clim: "PETM (~56 Ma); Eocene–Oligocene (~34 Ma) Antarctic ice; Pleistocene ice ages; Holocene (11.7 ka–present)", bio: "Mammalian radiation, grasslands; Homo (~2.8 Ma), Homo sapiens (~300 ka); industrial technosphere" }
+      ],
+      bulkParams: [
+        { cat: "Bulk Physical", name: "Mass (M⊕)", val: "5.9722 × 10²⁴ kg", note: "NASA NSSDCA (Nov 2024)" },
+        { cat: "Bulk Physical", name: "Volume", val: "1.08321 × 10¹² km³", note: "108.321 × 10¹⁰ km³" },
+        { cat: "Bulk Physical", name: "Equatorial / Polar Radius", val: "6,378.137 / 6,356.752 km", note: "Flattening f = 0.003353" },
+        { cat: "Bulk Physical", name: "Volumetric Mean Radius", val: "6,371.000 km", note: "Surface area 510.064 × 10⁶ km²" },
+        { cat: "Bulk Physical", name: "Mean Bulk Density (ρ)", val: "5,513 kg/m³", note: "Highest of all Solar System planets" },
+        { cat: "Bulk Physical", name: "Moment of Inertia (I/MR²)", val: "0.3308", note: "Indicates dense metallic core (<0.400)" },
+        { cat: "Bulk Physical", name: "Dynamic Form Factor (J₂)", val: "1,082.63 × 10⁻⁶", note: "Quadrupole gravity harmonic" },
+        { cat: "Bulk Physical", name: "Surface Gravity (Mean/Std)", val: "9.820 / 9.80665 m/s²", note: "Eq: 9.780; Pole: 9.832 m/s²" },
+        { cat: "Bulk Physical", name: "Escape Velocity (v_esc)", val: "11.186 km/s", note: "GM = 0.39860 × 10⁶ km³/s²" },
+        { cat: "Bulk Physical", name: "Topographic Range", val: "20.4 km", note: "Total elevation–bathymetry span" },
+        { cat: "Orbital & Rotational", name: "Semimajor Axis (a)", val: "149.598 × 10⁶ km", note: "1.00000011 AU (J2000)" },
+        { cat: "Orbital & Rotational", name: "Perihelion / Aphelion", val: "147.095 / 152.100 × 10⁶ km", note: "~3.4% seasonal distance variation" },
+        { cat: "Orbital & Rotational", name: "Orbital Eccentricity (e)", val: "0.0167", note: "J2000: 0.01671022; decreasing" },
+        { cat: "Orbital & Rotational", name: "Mean Orbital Velocity", val: "29.78 km/s", note: "Range: 29.29–30.29 km/s" },
+        { cat: "Orbital & Rotational", name: "Sidereal / Tropical Year", val: "365.256 / 365.242 days", note: "Governs precession of equinoxes" },
+        { cat: "Orbital & Rotational", name: "Sidereal / Solar Day", val: "23.9345 / 24.0000 hrs", note: "Lengthening via lunar tidal braking" },
+        { cat: "Orbital & Rotational", name: "Axial Obliquity (ε)", val: "23.44°", note: "Stabilized 22.1°–24.5° by Moon" },
+        { cat: "Radiative & Satellite", name: "Total Solar Irradiance (S₀)", val: "1,361.0 W/m²", note: "173,549 TW intercepted globally" },
+        { cat: "Radiative & Satellite", name: "Bond / Visual Albedo", val: "0.294 / 0.434", note: "Absorbed solar power: 122,526 TW" },
+        { cat: "Radiative & Satellite", name: "Equilibrium Temp (T_eq)", val: "254.0–255.1 K", note: "NASA: 254.0 K; analytical: 255.12 K" },
+        { cat: "Radiative & Satellite", name: "Natural Satellite (Moon)", val: "0.07346 × 10²⁴ kg", note: "Distance 384,400 km; +3.8 cm/yr" }
+      ],
+      premLayers: [
+        { depth: "0.0 km", radius: "6,371.0 km", name: "Surface (PREM Ocean)", vp: "1.45 km/s", vs: "0.00 km/s", rho: "1.02 g/cm³", pressure: "0.0 GPa", phase: "Liquid hydrosphere (global average baseline)" },
+        { depth: "3.0 km", radius: "6,368.0 km", name: "Top of Upper Crust", vp: "5.80 km/s", vs: "3.20 km/s", rho: "2.60 g/cm³", pressure: "< 0.1 GPa", phase: "Solid upper crustal silicates" },
+        { depth: "15.0 km", radius: "6,356.0 km", name: "Top of Lower Crust", vp: "6.80 km/s", vs: "3.90 km/s", rho: "2.90 g/cm³", pressure: "~0.4 GPa", phase: "Solid lower crustal mafic/intermediate silicates" },
+        { depth: "24.4 km", radius: "6,346.6 km", name: "Mohorovičić Discontinuity (Moho)", vp: "6.80 → 8.11 km/s", vs: "3.90 → 4.49 km/s", rho: "2.90 → 3.38 g/cm³", pressure: "~0.7 GPa", phase: "Crust-to-rigid uppermost mantle peridotite transition (real crust averages ~30–31 km)" },
+        { depth: "220.0 km", radius: "6,151.0 km", name: "Base of Low-Velocity Zone", vp: "7.99 → 8.56 km/s", vs: "4.42 → 4.62 km/s", rho: "3.36 → 3.44 g/cm³", pressure: "~7.1 GPa", phase: "Base of ductile asthenosphere / anisotropic LVZ in PREM" },
+        { depth: "400.0 km", radius: "5,971.0 km", name: "400–410 km Transition Discontinuity", vp: "8.91 → 9.13 km/s", vs: "4.77 → 4.93 km/s", rho: "3.54 → 3.72 g/cm³", pressure: "13.4 GPa", phase: "Upper-mantle olivine transforms to denser spinel-structure wadsleyite" },
+        { depth: "670.0 km", radius: "5,701.0 km", name: "660–670 km Lower Mantle Boundary", vp: "10.27 → 10.75 km/s", vs: "5.57 → 5.95 km/s", rho: "3.99 → 4.38 g/cm³", pressure: "23.8 GPa", phase: "Transition-zone phases convert to dense MgSiO₃ perovskite (bridgmanite) & ferropericlase" },
+        { depth: "2,891.0 km", radius: "3,480.0 km", name: "Core–Mantle Boundary (Gutenberg)", vp: "13.72 → 8.06 km/s", vs: "7.26 → 0.00 km/s", rho: "5.57 → 9.90 g/cm³", pressure: "135.8 GPa", phase: "Post-perovskite D'' (~4,000 K, LLSVPs/ULVZs) → liquid Fe–Ni alloy (~10% light elements)" },
+        { depth: "5,149.5 km", radius: "1,221.5 km", name: "Inner Core Boundary (Lehmann)", vp: "10.36 → 11.03 km/s", vs: "0.00 → 3.50 km/s", rho: "12.17 → 12.76 g/cm³", pressure: "328.9 GPa", phase: "Liquid Fe–Ni alloy → solid hcp Fe (~6,230 ± 500 K; <1% of Earth's volume)" },
+        { depth: "~5,721.0 km", radius: "~650.0 km", name: "Innermost Inner Core (IMIC)", vp: "~4% slower at ~50° tilt", vs: "~3.5–3.6 km/s", rho: "~12.95 g/cm³", pressure: "329–364 GPa", phase: "Distinctly anisotropic innermost inner-core ball resolved via 5-fold PKIKP waves (Phạm & Tkalčić, 2023)" },
+        { depth: "6,371.0 km", radius: "0.0 km", name: "Center of Planet Earth", vp: "11.26 km/s", vs: "3.67 km/s", rho: "13.09 g/cm³", pressure: "364.0 GPa", phase: "Solid hexagonal close-packed (hcp) Fe–Ni–light element alloy" }
+      ],
+      cycles: {
+        nitrogen: "<strong>Global Nitrogen Cycle (413 Tg N yr⁻¹ total fixation; Fowler et al., 2013):</strong> Divided almost equally between natural fixation (<strong>203 Tg N yr⁻¹</strong>: 140 marine, 63 terrestrial, plus ~5 lightning) and anthropogenic fixation (<strong>210 Tg N yr⁻¹</strong>: ~120 industrial Haber–Bosch ammonia, ~60 [50–70] agricultural N-fixing crops, and combustion NOₓ). Roughly 85% enters as reduced nitrogen, driving a multi-stage 'nitrogen cascade' that sustains food production while causing soil/water acidification, coastal eutrophication, stratospheric ozone loss, and rising atmospheric N₂O (<strong>339.4 ppb</strong> in 2025).",
+        phosphorus: "<strong>Global Phosphorus Cycle (Sedimentary & Fertilizer-Dominated):</strong> Lacking a gaseous atmospheric reservoir, phosphorus cycles via tectonic uplift and chemical weathering of crustal apatite, delivering ~2.8 ± 0.2 × 10¹⁰ mol yr⁻¹ dissolved P and 20 ± 6 × 10¹⁰ mol yr⁻¹ reactive P via rivers. Mined phosphate rock and cropland fertilizer application—reaching <strong>18.2 Tg P yr⁻¹</strong> in 2025 (nearly 3× the 6.2 Tg P yr⁻¹ safe planetary boundary)—have doubled natural dissolved riverine P fluxes, driving persistent freshwater and marine eutrophication.",
+        oxygen: "<strong>Oxygen Cycle & Global Net Primary Productivity (104.9 GtC yr⁻¹):</strong> Atmospheric O₂ (<strong>20.95%</strong>) is maintained far from thermodynamic equilibrium by gross photosynthetic oxygen production (~9 × 10¹⁵ mol O₂ yr⁻¹) powered by global NPP of <strong>104.9 GtC yr⁻¹</strong>—split almost evenly between terrestrial vegetation (<strong>56.4 GtC yr⁻¹</strong>, 53.8%) and oceanic phytoplankton (<strong>48.5 GtC yr⁻¹</strong>, 46.2%)—balanced over geological time by organic carbon and pyrite burial.",
+        sulfur: "<strong>Atmospheric Sulfur & Aerosol Coupling:</strong> Natural marine phytoplankton dimethyl sulfide (~22 Tg S yr⁻¹) and continuous volcanic SO₂ degassing (~6.7–11.8 Tg S yr⁻¹) were historically dwarfed by fossil-fuel combustion and ore smelting (~65 Tg S yr⁻¹, ~70–75% of emissions). Post-2010 air-quality cleanups across North America, Europe, and East Asia reduced harmful sulfate aerosol pollution—improving public health while unmasking greenhouse warming and contributing to the post-2015 surge in Earth's Energy Imbalance."
+      },
+      planetaryBoundaries: [
+        { name: "1. Climate Change (CO₂)", cv: "Atmospheric CO₂ concentration", safe: "350 ppm", high: "450 ppm", obs: "425.6 ppm (2025 GCB) / 423 ppm (PHC)", status: "Breached (Approaching High-Risk; worsening)", breached: true },
+        { name: "1b. Climate Change (Forcing)", cv: "TOA radiative forcing", safe: "+1.0 W/m²", high: "+1.5 W/m²", obs: "+2.97 W/m²", status: "Breached (High-Risk Zone; worsening)", breached: true },
+        { name: "2. Biosphere Integrity (Genetic)", cv: "Extinction rate (E/MSY)", safe: "10 E/MSY", high: "100 E/MSY", obs: "100–1,000 E/MSY", status: "Breached (High-Risk Zone; worsening)", breached: true },
+        { name: "2b. Biosphere Integrity (Functional)", cv: "HANPP (% of pre-ind. NPP)", safe: "10%", high: "20%", obs: "30%", status: "Breached (High-Risk Zone; worsening)", breached: true },
+        { name: "3. Land System Change", cv: "Remaining forest cover (% original)", safe: "75%", high: "54%", obs: "~59%", status: "Breached (Increasing Risk; worsening)", breached: true },
+        { name: "4. Freshwater Change", cv: "Blue / Green water disturbance", safe: "12.4% / 12.9%", high: "50% / 50%", obs: "22.6% / 22.0%", status: "Breached (Increasing Risk; worsening)", breached: true },
+        { name: "5. Biogeochemical Flows", cv: "Cropland P / Intentional N fixation", safe: "6.2 Tg P / 62 Tg N", high: "11.2 Tg P / 82 Tg N", obs: "18.2 Tg P / 165 Tg N yr⁻¹", status: "Breached (High-Risk Zone; worsening)", breached: true },
+        { name: "6. Ocean Acidification", cv: "Surface aragonite saturation (Ω_arag)", safe: "2.86 (80% pre-ind.)", high: "2.75", obs: "2.84 (in 2025)", status: "Newly Breached in 2025 (Worsening)", breached: true },
+        { name: "7. Novel Entities", cv: "Synthetic chemicals, plastics, PFAS", safe: "Zero untested release", high: "Unquantified", obs: "Exceeded ('Flying blind')", breached: true, status: "Breached (Worsening)" },
+        { name: "8. Atmospheric Aerosols", cv: "Interhemispheric AOD diff (ΔAOD)", safe: "0.10", high: "0.25", obs: "0.063", status: "Safe Operating Space (Improving)", breached: false },
+        { name: "9. Stratospheric Ozone", cv: "Global mean ozone column", safe: "~277 DU", high: "—", obs: "285–286 DU", status: "Safe Operating Space (Slow recovery)", breached: false }
+      ],
+      tippingElements: [
+        { name: "Low-latitude Coral Reefs (REEF)", cat: "Regional Impact", est: 1.5, min: 1.0, max: 2.0, time: "~10 yr", note: "Crossing threshold in 2025 (GTPR 2025); supports ~25% of marine species" },
+        { name: "Greenland Ice Sheet (GrIS)", cat: "Global Core", est: 1.5, min: 0.8, max: 3.0, time: "10,000 yr", note: "Multi-meter SLR; +0.13 °C global, +0.5–3.0 °C regional" },
+        { name: "West Antarctic Ice Sheet (WAIS)", cat: "Global Core", est: 1.5, min: 1.0, max: 3.0, time: "2,000 yr", note: "Thwaites retreating ~1 km/yr; +0.05 °C global" },
+        { name: "Boreal Permafrost Abrupt Thaw", cat: "Regional Impact", est: 1.5, min: 1.0, max: 2.3, time: "200 yr", note: "Adds ~50% to gradual permafrost carbon release" },
+        { name: "Barents Sea Ice Loss (BARI)", cat: "Regional Impact", est: 1.6, min: 1.5, max: 1.7, time: "25 yr", note: "Regional Arctic amplification" },
+        { name: "Labrador–Irminger Convection", cat: "Global Core", est: 1.8, min: 1.1, max: 3.8, time: "10 yr", note: "Abrupt North Atlantic cooling (−0.5 °C global; −3.0 °C regional)" },
+        { name: "Mountain Glaciers Loss (GLCR)", cat: "Regional Impact", est: 2.0, min: 1.5, max: 3.0, time: "200 yr", note: "Freshwater disruption; +0.08 °C global" },
+        { name: "Sahel & W. African Monsoon", cat: "Regional Impact", est: 2.8, min: 2.0, max: 3.5, time: "50 yr", note: "Regional hydrological shift / greening" },
+        { name: "East Antarctic Subglacial Basins", cat: "Global Core", est: 3.0, min: 2.0, max: 6.0, time: "2,000 yr", note: "Multi-meter marine-based SLR; +0.05 °C global" },
+        { name: "Amazon Rainforest Dieback", cat: "Global Core", est: 3.5, min: 2.0, max: 6.0, time: "100 yr", note: "30–75 GtC release; deforestation lowers risk threshold below 2 °C" },
+        { name: "Atlantic Meridional Overturning", cat: "Global Core", est: 4.0, min: 1.4, max: 8.0, time: "50 yr", note: "−0.5 °C global; −4 to −10 °C regional; >160 experts see risk <2 °C" },
+        { name: "Boreal Permafrost Collapse", cat: "Global Core", est: 4.0, min: 3.0, max: 6.0, time: "50 yr", note: "125–250 GtC carbon pulse (+0.2–0.4 °C global)" },
+        { name: "Boreal Forest Southern Dieback", cat: "Regional Impact", est: 4.0, min: 1.4, max: 5.0, time: "100 yr", note: "+52 GtC carbon loss; net −0.18 °C via snow-albedo increase" },
+        { name: "Boreal Forest Northern Expansion", cat: "Regional Impact", est: 4.0, min: 1.5, max: 7.2, time: "100 yr", note: "−6 GtC uptake; net +0.14 °C via albedo darkening" },
+        { name: "Arctic Winter Sea Ice Collapse", cat: "Global Core", est: 6.3, min: 4.5, max: 8.7, time: "20 yr", note: "Strong albedo feedback (+0.60 °C global)" },
+        { name: "East Antarctic Ice Sheet (EAIS)", cat: "Global Core", est: 7.5, min: 5.0, max: 10.0, time: ">10,000 yr", note: "~50 m sea-level equivalent; +0.60 °C global" }
+      ],
+      missions: [
+        { id: "SWOT", name: "SWOT", agencies: "NASA / CNES", launch: "Dec 2022 (Operational)", sensor: "Ka-band Radar Interferometer (KaRIn) wide-swath altimetry", diag: "Measures global sea-surface height anomalies, sub-mesoscale ocean eddies, and the surface elevation of rivers and lakes worldwide, linking coastal ocean dynamics with continental freshwater storage." },
+        { id: "PACE", name: "PACE", agencies: "NASA", launch: "Feb 2024 (Operational)", sensor: "Hyperspectral ocean-color spectrometer, polarimeters & cloud radiometers", diag: "Resolves phytoplankton community composition (Prochlorococcus, Synechococcus, picoeukaryotes), aerosol microphysics, and cloud height/opacity to constrain marine carbon export and aerosol–cloud forcing." },
+        { id: "EarthCARE", name: "EarthCARE", agencies: "ESA / JAXA", launch: "May 28, 2024 (Operational)", sensor: "Atmospheric lidar (ATLID), cloud profiling radar, MSI & Broadband Radiometer (BBR)", diag: "Directly measures vertical cloud–aerosol–radiation interactions and top-of-atmosphere radiative fluxes essential to diagnosing the post-2015 surge in Earth's Energy Imbalance." },
+        { id: "BIOMASS", name: "BIOMASS", agencies: "ESA (FutureEO)", launch: "Apr 29, 2025 (Open data Jan 2026)", sensor: "First spaceborne P-band SAR (12 m deployable antenna; 666 km orbit; 5-yr life)", diag: "Penetrates dense tropical forest canopies to map above-ground woody biomass, forest height, land-use carbon flux uncertainties, and arid subsurface hydrology." },
+        { id: "NISAR", name: "NISAR", agencies: "NASA / ISRO", launch: "Jul 30, 2025 (Science Phase Nov 2025)", sensor: "Dual-frequency L-band (NASA) & S-band (ISRO) SAR; 12 m reflector; 747 km orbit; 12-day repeat", diag: "Tracks centimeter-scale all-weather crustal deformation (earthquakes, volcanoes, landslides, groundwater aquifer subsidence), Greenland/Antarctic ice-sheet flow, and agricultural wetlands." },
+        { id: "FLEET", name: "GRACE-FO / Argo / CERES", agencies: "NASA / GFZ / ESA / Intl", launch: "Operational (CERES aging)", sensor: "Satellite gravimetry, 0–2,000 m autonomous ocean floats, altimetry & TOA radiometry", diag: "Tracks total ice-sheet and terrestrial water mass balance, 0–2,000 m ocean heat content, and GMSL. Critical gaps remain below 2,000 m ocean depth and in post-CERES TOA radiation continuity." }
+      ],
+      futureTimeline: [
+        { title: "Present Epoch (0 Gyr) — Oxygen-Rich Biosphere & Technosphere", text: "Earth maintains 20.95% O₂, 425.6 ppm CO₂, and ~550 Gt C of living biomass under a G2V Sun at 1,361 W/m². Immediate planetary trajectory is governed by anthropogenic emissions and tipping-point stewardship over the coming decades." },
+        { title: "+0.5 to +1.0 Gyr — Secular Solar Brightening & C3/C4 Plant CO₂ Starvation", text: "As main-sequence hydrogen fusion steadily increases solar luminosity (~1% per 110 Myr), the carbonate–silicate weathering thermostat draws down atmospheric CO₂ to offset surface warming. Falling CO₂ concentrations render C3 and eventually C4 vascular land plants photosynthetically unviable." },
+        { title: "+1.08 ± 0.14 Gyr — Collapse of Oxygenic Photosynthesis & Rapid Deoxygenation", text: "Coupled stochastic biogeochemistry–climate modeling (Ozaki & Reinhard, 2021) shows that terrestrial plant collapse precipitates an abrupt breakdown of oxygenic photosynthesis and rapid atmospheric deoxygenation (dropping below 1% PAL O₂), reverting Earth to an anoxic, methane-rich, organic-haze state analogous to the Archean." },
+        { title: "+2.0 Gyr — Moist Greenhouse & Surface Ocean Loss (~1.4× Solar Flux)", text: "Escalating solar irradiance (~1.4× present S₀) overwhelms Earth's stratospheric cold trap, driving water vapor into the upper atmosphere where UV photolysis and hydrogen escape permanently desiccate Earth's oceans." },
+        { title: "+5.0 to +7.5 Gyr — Solar Red-Giant Evolution", text: "Upon exhausting core hydrogen, the Sun expands into a red giant (Schröder & Connon Smith, 2008), baking Earth's silicate crust into a magma surface and potentially engulfing the inner planet despite solar mass-loss orbital expansion." }
+      ],
+      frontiers: [
+        { num: "01", title: "Giant-Impact Mechanics & Mantle Inheritance", desc: "Reconciling inner-Solar-System provenance for Theia (Hopp et al., 2025) with impactor mass, solid-body material strength, and putative deep-mantle remnants." },
+        { num: "02", title: "Core Crystallization & Radiogenic Heat Partitioning", desc: "Constraining inner-core nucleation age, the physical origin of the ~650-km IMIC anisotropy, and KamLAND vs. Borexino crustal models via SNO+ and JUNO." },
+        { num: "03", title: "Onset of Global Plate Tectonics", desc: "Determining whether Archean subduction operated locally and episodically until ~2.5–2.2 Ga or formed a continuous global plate network by ~3.0–3.2 Ga." },
+        { num: "04", title: "Drivers of Accelerating EEI & Satellite Continuity", desc: "Partitioning the post-2015 EEI doubling (1.12 W/m²; 1.8 W/m² in 2023) among sulfate-aerosol reductions, cloud feedbacks, and SST patterns while preventing a post-CERES gap." },
+        { num: "05", title: "Deep-Ocean Heat Uptake & Sea-Level Closure", desc: "Expanding direct ocean temperature sampling below 2,000 m (~0.4 ± 0.15 mm/yr inferred thermosteric rise) to close the post-2016 global sea-level budget." },
+        { num: "06", title: "AMOC Multistability vs. Southern Ocean Stabilization", desc: "Resolving the divergence between freshwater-export bifurcation signals and air–sea heat-flux / CMIP6 findings pointing toward Southern Ocean wind stabilization." },
+        { num: "07", title: "Carbon-Sink Resilience & Novel Entities", desc: "Quantifying planetary thresholds for synthetic chemicals, microplastics, and PFAS while tracking whether Amazon and boreal sinks approach irreversible tipping." },
+        { num: "08", title: "M-Dwarf Rocky Exoplanet Atmospheres", desc: "Determining via multi-cycle JWST and next-generation observatories whether worlds like TRAPPIST-1 e retain secondary atmospheres, testing Earth's cosmic prevalence." }
+      ]
+    };
+
+    function wrapLabel(str, maxLen = 16) {
+      if (str.length <= maxLen) return str;
+      const words = str.split(" ");
+      const lines = [];
+      let current = "";
+      words.forEach(w => {
+        if ((current + " " + w).trim().length <= maxLen) {
+          current = (current + " " + w).trim();
+        } else {
+          if (current) lines.push(current);
+          current = w;
+        }
+      });
+      if (current) lines.push(current);
+      return lines;
+    }
+
+    const charts = {};
+
+    function switchModule(modId) {
+      document.querySelectorAll(".module-section").forEach(sec => sec.classList.add("hidden"));
+      const target = document.getElementById("module-" + modId);
+      if (target) target.classList.remove("hidden");
+
+      document.querySelectorAll(".nav-pill").forEach(btn => {
+        if (btn.dataset.nav === modId) {
+          btn.classList.add("active");
+        } else {
+          btn.classList.remove("active");
+        }
+      });
+
+      const topEl = document.getElementById("workspace-top");
+      if (topEl) {
+        topEl.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+
+      setTimeout(() => {
+        Object.values(charts).forEach(ch => {
+          if (ch && typeof ch.resize === "function") ch.resize();
+        });
+      }, 60);
+    }
+
+    function selectMilankovitch(key) {
+      document.querySelectorAll(".mil-btn").forEach(btn => {
+        btn.classList.remove("border-2", "border-teal-600", "bg-teal-50/60");
+        btn.classList.add("border", "border-stone-200", "bg-white");
+      });
+      const activeBtn = document.getElementById("mil-btn-" + key);
+      if (activeBtn) {
+        activeBtn.classList.remove("border", "border-stone-200", "bg-white");
+        activeBtn.classList.add("border-2", "border-teal-600", "bg-teal-50/60");
+      }
+      document.getElementById("milankovitch-detail").innerHTML = REPORT_DATA.milankovitch[key];
+    }
+
+    function filterChrono(eon) {
+      document.querySelectorAll(".chrono-filter").forEach(btn => {
+        if (btn.dataset.eon === eon) {
+          btn.className = "chrono-filter px-3 py-1.5 rounded-lg text-xs font-semibold bg-teal-700 text-white";
+        } else {
+          btn.className = "chrono-filter px-3 py-1.5 rounded-lg text-xs font-semibold bg-stone-100 text-slate-700 hover:bg-stone-200";
+        }
+      });
+      const rows = eon === "ALL" ? REPORT_DATA.chrono : REPORT_DATA.chrono.filter(r => r.eon === eon);
+      const tbody = document.getElementById("chrono-tbody");
+      tbody.innerHTML = rows.map(r => `
+        <tr class="hover:bg-stone-50/80 transition">
+          <td class="px-4 py-3 font-bold text-slate-900 whitespace-nowrap">${r.era}</td>
+          <td class="px-4 py-3 text-teal-800 font-semibold whitespace-nowrap">${r.span}</td>
+          <td class="px-4 py-3 text-slate-700">${r.geo}</td>
+          <td class="px-4 py-3 text-slate-700">${r.clim}</td>
+          <td class="px-4 py-3 text-slate-700">${r.bio}</td>
+        </tr>
+      `).join("");
+    }
+
+    function filterBulkParams(cat) {
+      document.querySelectorAll(".bulk-filter").forEach(btn => {
+        if (btn.dataset.cat === cat) {
+          btn.className = "bulk-filter px-3 py-1.5 rounded-lg text-xs font-semibold bg-teal-700 text-white";
+        } else {
+          btn.className = "bulk-filter px-3 py-1.5 rounded-lg text-xs font-semibold bg-stone-100 text-slate-700 hover:bg-stone-200";
+        }
+      });
+      const items = cat === "ALL" ? REPORT_DATA.bulkParams : REPORT_DATA.bulkParams.filter(p => p.cat === cat);
+      const grid = document.getElementById("bulk-params-grid");
+      grid.innerHTML = items.map(p => `
+        <div class="p-3.5 rounded-xl bg-stone-50 border border-stone-200">
+          <div class="flex items-center justify-between text-[11px] font-semibold text-slate-500">
+            <span>${p.name}</span>
+            <span class="text-teal-700">${p.cat.split(" ")[0]}</span>
+          </div>
+          <div class="text-sm sm:text-base font-bold text-slate-900 mt-1">${p.val}</div>
+          <div class="text-xs text-slate-600 mt-0.5">${p.note}</div>
+        </div>
+      `).join("");
+    }
+
+    function updatePremInspector(idx) {
+      const i = parseInt(idx, 10);
+      document.getElementById("prem-slider").value = i;
+      const layer = REPORT_DATA.premLayers[i];
+      document.getElementById("prem-depth-label").textContent = `${layer.depth} — ${layer.name}`;
+      document.getElementById("prem-inspector-card").innerHTML = `
+        <div class="flex items-center justify-between">
+          <span class="text-sm font-bold text-slate-900">${layer.name}</span>
+          <span class="text-xs font-semibold px-2 py-0.5 rounded bg-white border border-stone-200 text-slate-700">Radius: ${layer.radius}</span>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+          <div class="p-2 rounded bg-white border border-stone-200">
+            <div class="text-slate-500">Vp (P-wave)</div>
+            <div class="font-bold text-teal-800 mt-0.5">${layer.vp}</div>
+          </div>
+          <div class="p-2 rounded bg-white border border-stone-200">
+            <div class="text-slate-500">Vs (S-wave)</div>
+            <div class="font-bold text-orange-700 mt-0.5">${layer.vs}</div>
+          </div>
+          <div class="p-2 rounded bg-white border border-stone-200">
+            <div class="text-slate-500">Density (ρ)</div>
+            <div class="font-bold text-slate-900 mt-0.5">${layer.rho}</div>
+          </div>
+          <div class="p-2 rounded bg-white border border-stone-200">
+            <div class="text-slate-500">Pressure</div>
+            <div class="font-bold text-slate-900 mt-0.5">${layer.pressure}</div>
+          </div>
+        </div>
+        <div class="text-xs text-slate-700 leading-relaxed">
+          <strong>Mineralogy &amp; Rheology:</strong> ${layer.phase}
+        </div>
+      `;
+    }
+
+    function toggleGeoTab(tab) {
+      const btnD = document.getElementById("geo-tab-dynamo");
+      const btnT = document.getElementById("geo-tab-tectonics");
+      const panD = document.getElementById("geo-panel-dynamo");
+      const panT = document.getElementById("geo-panel-tectonics");
+      if (tab === "dynamo") {
+        btnD.className = "px-3 py-1 rounded-md bg-white text-teal-800 shadow-sm";
+        btnT.className = "px-3 py-1 rounded-md text-slate-600";
+        panD.classList.remove("hidden");
+        panT.classList.add("hidden");
+      } else {
+        btnT.className = "px-3 py-1 rounded-md bg-white text-teal-800 shadow-sm";
+        btnD.className = "px-3 py-1 rounded-md text-slate-600";
+        panT.classList.remove("hidden");
+        panD.classList.add("hidden");
+      }
+    }
+
+    function updateEeiChart(mode) {
+      const btnTrend = document.getElementById("eei-mode-trend");
+      const btnErf = document.getElementById("eei-mode-erf");
+      const cap = document.getElementById("eei-caption");
+      if (mode === "trend") {
+        btnTrend.className = "px-2.5 py-1 rounded-md bg-white text-teal-800 shadow-sm";
+        btnErf.className = "px-2.5 py-1 rounded-md text-slate-600";
+        cap.innerHTML = "Earth's Energy Imbalance (ASR − OLR) more than doubled over two decades to <strong>1.12 W/m²</strong> (2013–2025 mean; 571.3 TW, or 12× geothermal heat), peaking at <strong>1.80 W/m²</strong> in 2023.";
+        charts.eei.data.labels = ["1971–2006 Mean", "2006–2018 Mean", "2013–2025 Mean", "2023 Single-Yr Peak"];
+        charts.eei.data.datasets = [{
+          label: "Earth's Energy Imbalance (W/m²)",
+          data: [0.50, 0.79, 1.12, 1.80],
+          backgroundColor: ["#94A3B8", "#0D9488", "#D97706", "#DC2626"],
+          borderRadius: 6
+        }];
+      } else {
+        btnErf.className = "px-2.5 py-1 rounded-md bg-white text-teal-800 shadow-sm";
+        btnTrend.className = "px-2.5 py-1 rounded-md text-slate-600";
+        cap.innerHTML = "Industrial-era Effective Radiative Forcing (1750–2019; IPCC AR6) reached net <strong>+2.72 W/m²</strong>, driven by +3.84 W/m² from greenhouse gases partially masked by −1.10 W/m² aerosol cooling.";
+        charts.eei.data.labels = ["CO₂", "CH₄", "Ozone (O₃)", "Halogens", "N₂O", "Aerosols (Cooling)", "Net Total ERF"];
+        charts.eei.data.datasets = [{
+          label: "Effective Radiative Forcing (W/m²)",
+          data: [2.16, 0.54, 0.47, 0.41, 0.21, -1.10, 2.72],
+          backgroundColor: ["#B45309", "#D97706", "#F59E0B", "#EAB308", "#CA8A04", "#0284C7", "#0F766E"],
+          borderRadius: 6
+        }];
+      }
+      charts.eei.update();
+    }
+
+    function updateWaterChart(mode) {
+      const btnFresh = document.getElementById("water-mode-fresh");
+      const btnAll = document.getElementById("water-mode-all");
+      const cap = document.getElementById("water-caption");
+      if (mode === "fresh") {
+        btnFresh.className = "px-2.5 py-1 rounded-md bg-white text-teal-800 shadow-sm";
+        btnAll.className = "px-2.5 py-1 rounded-md text-slate-600";
+        cap.innerHTML = "Only <strong>2.53%</strong> (35.03 × 10⁶ km³) of Earth's water is fresh—and <strong>98.8%</strong> of that freshwater is locked in ice sheets/glaciers (68.7%) or groundwater (30.1%), leaving rivers at 0.006%.";
+        charts.water.data.labels = ["Ice Caps & Glaciers (68.7%)", "Fresh Groundwater (30.1%)", "Ground Ice & Permafrost (0.86%)", "Freshwater Lakes (0.26%)", "Soil, Atm, Wetlands & Rivers (0.12%)"];
+        charts.water.data.datasets[0].data = [68.7, 30.1, 0.86, 0.26, 0.12];
+      } else {
+        btnAll.className = "px-2.5 py-1 rounded-md bg-white text-teal-800 shadow-sm";
+        btnFresh.className = "px-2.5 py-1 rounded-md text-slate-600";
+        cap.innerHTML = "Saline oceans, seas, and bays hold <strong>96.54%</strong> (1.338 × 10⁹ km³) of all planetary water, followed by ice caps/glaciers (1.74%), saline groundwater (0.93%), and fresh groundwater (0.76%).";
+        charts.water.data.labels = ["Saline Oceans & Seas (96.54%)", "Ice Caps & Glaciers (1.74%)", "Saline Groundwater (0.93%)", "Fresh Groundwater (0.76%)", "All Other Reservoirs (0.04%)"];
+        charts.water.data.datasets[0].data = [96.54, 1.74, 0.93, 0.76, 0.04];
+      }
+      charts.water.update();
+    }
+
+    function updateIceChart(mode) {
+      const btnMass = document.getElementById("ice-mode-mass");
+      const btnGmsl = document.getElementById("ice-mode-gmsl");
+      const cap = document.getElementById("ice-caption");
+      if (mode === "mass") {
+        btnMass.className = "px-2.5 py-1 rounded-md bg-white text-teal-800 shadow-sm";
+        btnGmsl.className = "px-2.5 py-1 rounded-md text-slate-600";
+        cap.innerHTML = "In hydrological year 2025, mountain glaciers lost <strong>408 ± 132 Gt</strong> (1.1 ± 0.4 mm GMSL equivalent)—marking four straight years of loss across all 19 glacier regions (9,583 Gt cumulative since 1975).";
+        charts.ice.data.labels = ["Antarctica (1992–2020)", "Greenland (1992–2020)", "Global Glaciers (2000–2023)", "Global Glaciers (2025)"];
+        charts.ice.data.datasets = [{
+          label: "Annual Ice Mass Loss (Gt/yr)",
+          data: [92, 169, 273, 408],
+          backgroundColor: ["#0284C7", "#0F766E", "#D97706", "#DC2626"],
+          borderRadius: 6
+        }];
+      } else {
+        btnGmsl.className = "px-2.5 py-1 rounded-md bg-white text-teal-800 shadow-sm";
+        btnMass.className = "px-2.5 py-1 rounded-md text-slate-600";
+        cap.innerHTML = "Satellite altimetry confirms Global Mean Sea Level rise more than doubled from <strong>2.1 mm/yr</strong> (1993–2002) to <strong>4.7 mm/yr</strong> (2015–2024), adding 23 cm since 1901.";
+        charts.ice.data.labels = ["1901–2025 Mean", "1993–2002 Altimetry", "2006–2025 Mean", "2012–2024 Mean", "2015–2024 WMO"];
+        charts.ice.data.datasets = [{
+          label: "GMSL Rise Rate (mm/yr)",
+          data: [1.80, 2.10, 3.67, 4.10, 4.70],
+          backgroundColor: ["#94A3B8", "#0284C7", "#0F766E", "#D97706", "#DC2626"],
+          borderRadius: 6
+        }];
+      }
+      charts.ice.update();
+    }
+
+    function selectAmocView(mode) {
+      const btnW = document.getElementById("amoc-btn-warning");
+      const btnS = document.getElementById("amoc-btn-stable");
+      const box = document.getElementById("amoc-detail-box");
+      if (mode === "warning") {
+        btnW.className = "p-3 rounded-xl border-2 border-amber-600 bg-amber-50/70 text-left transition";
+        btnS.className = "p-3 rounded-xl border border-stone-200 bg-white hover:bg-stone-50 text-left transition";
+        box.innerHTML = `
+          <p><strong>Evidence for Decline &amp; Bifurcation:</strong> Paleoceanographic syntheses indicate an ~15% AMOC slowdown since the mid-20th century (weakest in &gt;1,000 years; Caesar et al., 2021), adjusted 2004–2024 RAPID data show −0.8 ± 0.7 Sv/decade, and physics-based freshwater export diagnostics at 34° S (van Westen et al., 2024) alongside statistical early-warning signals (Ditlevsen &amp; Ditlevsen, 2023; 2025 correction) warn of salt-advection bifurcation.</p>
+          <p><strong>Severe Risks if Triggered:</strong> NW European cooling (2–10 °C across weakening-to-collapse scenarios), up to ~30 cm US East Coast dynamic sea-level rise, southward tropical monsoon shifts, and Southern Ocean carbon release (~+0.2 °C global).</p>
+        `;
+      } else {
+        btnS.className = "p-3 rounded-xl border-2 border-teal-600 bg-teal-50/70 text-left transition";
+        btnW.className = "p-3 rounded-xl border border-stone-200 bg-white hover:bg-stone-50 text-left transition";
+        box.innerHTML = `
+          <p><strong>Evidence Against Imminent Collapse:</strong> Reconstructing overturning from North Atlantic air–sea heat fluxes, Terhaar, Vogt, and Foukal (2025) found no decadal AMOC decline at 26.5° N across 1963–2017. Evaluating 34 CMIP6 models under extreme CO₂ and freshwater forcing, Baker et al. (2025) concluded that persistent Southern Ocean wind-driven upwelling prevents complete 21st-century AMOC shutdown (&lt;6 Sv) in all models, maintaining a weakened residual circulation.</p>
+          <p><strong>Resolution Path:</strong> Reconciling these findings requires correcting known CMIP6 freshwater-flux biases and lengthening the ~20-year direct RAPID mooring record.</p>
+        `;
+      }
+    }
+
+    function updateBiomassChart(mode) {
+      const btnAll = document.getElementById("bio-mode-all");
+      const btnAni = document.getElementById("bio-mode-animals");
+      const cap = document.getElementById("biomass-caption");
+      if (mode === "all") {
+        btnAll.className = "px-2.5 py-1 rounded-md bg-white text-emerald-800 shadow-sm";
+        btnAni.className = "px-2.5 py-1 rounded-md text-slate-600";
+        cap.innerHTML = "Terrestrial plants (~450 GtC, 82%) and subsurface bacteria (~70 GtC, 13%) dominate Earth's living carbon, whereas all animals represent just 2 GtC (~0.4%) and humans 0.06 GtC (~0.01%).";
+        charts.biomass.data.labels = ["Plants (~82%)", "Bacteria (~13%)", "Fungi (~2.2%)", "Archaea (~1.3%)", "Protists (~0.7%)", "Animals (~0.4%)", "Viruses (~0.04%)"];
+        charts.biomass.data.datasets = [{
+          label: "Global Biomass (Gt C)",
+          data: [450, 70, 12, 7, 4, 2, 0.2],
+          backgroundColor: ["#15803D", "#0F766E", "#B45309", "#D97706", "#0284C7", "#DC2626", "#64748B"],
+          borderRadius: 6
+        }];
+      } else {
+        btnAni.className = "px-2.5 py-1 rounded-md bg-white text-emerald-800 shadow-sm";
+        btnAll.className = "px-2.5 py-1 rounded-md text-slate-600";
+        cap.innerHTML = "Within Animal biomass (~2 Gt C total), marine arthropods (1.0 GtC) and fish (0.7 GtC) lead, while livestock (0.10 GtC) and humans (0.06 GtC) dwarf wild mammals (0.007 GtC) by ~23-fold.";
+        charts.biomass.data.labels = ["Marine Arthropods", "Fish", "Terrestrial Arthropods", "Livestock (Mammals)", "Humans (Homo sapiens)", "Wild Mammals", "Poultry / Wild Birds"];
+        charts.biomass.data.datasets = [{
+          label: "Animal Group Biomass (Gt C)",
+          data: [1.0, 0.7, 0.2, 0.1, 0.06, 0.007, 0.007],
+          backgroundColor: ["#0284C7", "#0D9488", "#15803D", "#D97706", "#DC2626", "#64748B", "#94A3B8"],
+          borderRadius: 6
+        }];
+      }
+      charts.biomass.update();
+    }
+
+    function selectCycle(key) {
+      document.querySelectorAll(".cyc-btn").forEach(btn => {
+        btn.className = "cyc-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-stone-100 text-slate-700 hover:bg-stone-200";
+      });
+      const active = document.getElementById("cyc-btn-" + key);
+      if (active) active.className = "cyc-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-teal-700 text-white";
+      document.getElementById("cycle-detail-panel").innerHTML = REPORT_DATA.cycles[key];
+    }
+
+    function renderPbTable() {
+      const tbody = document.getElementById("pb-tbody");
+      tbody.innerHTML = REPORT_DATA.planetaryBoundaries.map(b => `
+        <tr class="hover:bg-stone-50/80 transition">
+          <td class="px-4 py-2.5 font-bold text-slate-900">${b.name}</td>
+          <td class="px-4 py-2.5 text-slate-700">${b.cv}</td>
+          <td class="px-4 py-2.5 text-teal-800 font-semibold">${b.safe}</td>
+          <td class="px-4 py-2.5 text-slate-600">${b.high}</td>
+          <td class="px-4 py-2.5 font-bold ${b.breached ? 'text-rose-700' : 'text-emerald-700'}">${b.obs}</td>
+          <td class="px-4 py-2.5">
+            <span class="inline-flex px-2.5 py-0.5 rounded-full text-xs font-semibold ${b.breached ? 'bg-rose-50 text-rose-800 border border-rose-200' : 'bg-emerald-50 text-emerald-800 border border-emerald-200'}">
+              ${b.status}
+            </span>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function updateTippingChart(filterVal) {
+      let list = REPORT_DATA.tippingElements;
+      if (filterVal === "Global Core" || filterVal === "Regional Impact") {
+        list = list.filter(t => t.cat === filterVal);
+      } else if (filterVal === "LOW") {
+        list = list.filter(t => t.est <= 2.0);
+      }
+      charts.tipping.data.labels = list.map(t => wrapLabel(t.name, 22));
+      charts.tipping.data.datasets[0].data = list.map(t => t.est);
+      charts.tipping.data.datasets[0].backgroundColor = list.map(t => t.est <= 1.55 ? "#DC2626" : (t.est <= 2.7 ? "#D97706" : "#0F766E"));
+      charts.tipping.update();
+    }
+
+    function renderMissions() {
+      const container = document.getElementById("mission-buttons");
+      container.innerHTML = REPORT_DATA.missions.map((m, idx) => `
+        <button type="button" onclick="selectMission(${idx})" id="mis-btn-${idx}" class="mis-btn p-3 rounded-xl border ${idx === 0 ? 'border-2 border-teal-600 bg-teal-50/60' : 'border-stone-200 bg-white hover:bg-stone-50'} text-left transition">
+          <div class="text-xs font-bold text-slate-900">${m.name}</div>
+          <div class="text-[11px] text-teal-800 font-medium mt-0.5">${m.agencies}</div>
+          <div class="text-[11px] text-slate-500 mt-0.5">${m.launch.split(" ")[0]} ${m.launch.split(" ")[1]}</div>
+        </button>
+      `).join("");
+      selectMission(0);
+    }
+
+    function selectMission(idx) {
+      document.querySelectorAll(".mis-btn").forEach(btn => {
+        btn.classList.remove("border-2", "border-teal-600", "bg-teal-50/60");
+        btn.classList.add("border", "border-stone-200", "bg-white");
+      });
+      const active = document.getElementById("mis-btn-" + idx);
+      if (active) {
+        active.classList.remove("border", "border-stone-200", "bg-white");
+        active.classList.add("border-2", "border-teal-600", "bg-teal-50/60");
+      }
+      const m = REPORT_DATA.missions[idx];
+      document.getElementById("mission-detail-card").innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <div>
+            <span class="text-base font-bold text-slate-900">${m.name}</span>
+            <span class="ml-2 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-teal-100 text-teal-900">${m.agencies}</span>
+          </div>
+          <span class="text-xs font-semibold text-slate-600">${m.launch}</span>
+        </div>
+        <div class="text-xs text-slate-700 mb-1.5"><strong>Primary Instrumentation &amp; Orbit:</strong> ${m.sensor}</div>
+        <div class="text-xs sm:text-sm text-slate-800 leading-relaxed"><strong>Earth-System Diagnostic Role:</strong> ${m.diag}</div>
+      `;
+    }
+
+    function updateFutureTimeline(val) {
+      const idx = parseInt(val, 10);
+      const item = REPORT_DATA.futureTimeline[idx];
+      document.getElementById("future-stage-title").textContent = item.title;
+      document.getElementById("future-detail-card").innerHTML = `<p>${item.text}</p>`;
+    }
+
+    function renderFrontiers() {
+      const grid = document.getElementById("frontiers-grid");
+      grid.innerHTML = REPORT_DATA.frontiers.map(f => `
+        <div class="p-4 rounded-xl bg-stone-50 border border-stone-200 flex items-start gap-3">
+          <div class="px-2.5 py-1 rounded-lg bg-teal-700 text-white text-xs font-bold shrink-0">${f.num}</div>
+          <div>
+            <div class="text-sm font-bold text-slate-900">${f.title}</div>
+            <div class="text-xs text-slate-600 mt-1 leading-relaxed">${f.desc}</div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function initCharts() {
+      const premDepths = ["0 km", "24.4 km (Moho)", "220 km", "400 km", "670 km", "2,891 km (CMB)", "2,891+ km (Core)", "5,149.5 km (ICB)", "6,371 km (Center)"];
+      charts.prem = new Chart(document.getElementById("premChart").getContext("2d"), {
+        type: "line",
+        data: {
+          labels: premDepths,
+          datasets: [
+            {
+              label: "Vp (km/s)",
+              data: [1.45, 8.11, 8.56, 9.13, 10.75, 13.72, 8.06, 11.03, 11.26],
+              borderColor: "#0F766E",
+              backgroundColor: "rgba(15, 118, 110, 0.12)",
+              tension: 0.25,
+              borderWidth: 2.5,
+              pointRadius: 4
+            },
+            {
+              label: "Vs (km/s)",
+              data: [0.00, 4.49, 4.62, 4.93, 5.95, 7.26, 0.00, 3.50, 3.67],
+              borderColor: "#C2410C",
+              backgroundColor: "rgba(194, 65, 12, 0.12)",
+              tension: 0.25,
+              borderWidth: 2.5,
+              pointRadius: 4
+            },
+            {
+              label: "Density ρ (g/cm³)",
+              data: [1.02, 3.38, 3.44, 3.72, 4.38, 5.57, 9.90, 12.76, 13.09],
+              borderColor: "#334155",
+              borderDash: [5, 4],
+              tension: 0.25,
+              borderWidth: 2,
+              pointRadius: 3.5
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: "index", intersect: false },
+          plugins: {
+            legend: { position: "top", labels: { boxWidth: 12, font: { size: 11 } } }
+          },
+          scales: {
+            x: { ticks: { font: { size: 10 }, maxRotation: 30 } },
+            y: { beginAtZero: true, title: { display: true, text: "km/s or g/cm³", font: { size: 11 } } }
+          }
+        }
+      });
+
+      charts.heat = new Chart(document.getElementById("heatChart").getContext("2d"), {
+        type: "bar",
+        data: {
+          labels: ["Cosmochemical Model", "KamLAND + Borexino Fit", "High-Q Geodynamical (Disfavored)", "Borexino Local Crust Fit"],
+          datasets: [
+            {
+              label: "Radiogenic Heat (U, Th, K) [TW]",
+              data: [11, 20, 30, 38],
+              backgroundColor: "#C2410C",
+              borderRadius: 4
+            },
+            {
+              label: "Secular Cooling & Core Crystallization [TW]",
+              data: [36, 27, 17, 9],
+              backgroundColor: "#0F766E",
+              borderRadius: 4
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: "top", labels: { boxWidth: 12, font: { size: 11 } } }
+          },
+          scales: {
+            x: { stacked: true, ticks: { font: { size: 10 } } },
+            y: { stacked: true, max: 55, title: { display: true, text: "Terawatts (TW)", font: { size: 11 } } }
+          }
+        }
+      });
+
+      charts.eei = new Chart(document.getElementById("eeiChart").getContext("2d"), {
+        type: "bar",
+        data: {
+          labels: ["1971–2006 Mean", "2006–2018 Mean", "2013–2025 Mean", "2023 Single-Yr Peak"],
+          datasets: [{
+            label: "Earth's Energy Imbalance (W/m²)",
+            data: [0.50, 0.79, 1.12, 1.80],
+            backgroundColor: ["#94A3B8", "#0D9488", "#D97706", "#DC2626"],
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            y: { title: { display: true, text: "W/m²", font: { size: 11 } } },
+            x: { ticks: { font: { size: 11 } } }
+          }
+        }
+      });
+
+      charts.water = new Chart(document.getElementById("waterChart").getContext("2d"), {
+        type: "doughnut",
+        data: {
+          labels: ["Ice Caps & Glaciers (68.7%)", "Fresh Groundwater (30.1%)", "Ground Ice & Permafrost (0.86%)", "Freshwater Lakes (0.26%)", "Soil, Atm, Wetlands & Rivers (0.12%)"],
+          datasets: [{
+            data: [68.7, 30.1, 0.86, 0.26, 0.12],
+            backgroundColor: ["#0284C7", "#0F766E", "#64748B", "#14B8A6", "#F59E0B"],
+            borderWidth: 1.5
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: "right", labels: { boxWidth: 12, font: { size: 11 } } }
+          }
+        }
+      });
+
+      charts.ice = new Chart(document.getElementById("iceChart").getContext("2d"), {
+        type: "bar",
+        data: {
+          labels: ["Antarctica (1992–2020)", "Greenland (1992–2020)", "Global Glaciers (2000–2023)", "Global Glaciers (2025)"],
+          datasets: [{
+            label: "Annual Ice Mass Loss (Gt/yr)",
+            data: [92, 169, 273, 408],
+            backgroundColor: ["#0284C7", "#0F766E", "#D97706", "#DC2626"],
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            y: { beginAtZero: true, title: { display: true, text: "Gigatonnes / yr (Gt/yr)", font: { size: 11 } } },
+            x: { ticks: { font: { size: 10 } } }
+          }
+        }
+      });
+
+      charts.carbon = new Chart(document.getElementById("carbonChart").getContext("2d"), {
+        type: "bar",
+        data: {
+          labels: ["2024 Emissions", "2024 Partitioning", "2025 Prelim. Emissions", "2025 Prelim. Partitioning"],
+          datasets: [
+            { label: "Fossil CO₂ (E_FOS)", data: [10.3, 0, 10.4, 0], backgroundColor: "#334155", borderRadius: 4 },
+            { label: "Land-Use Change (E_LUC)", data: [1.3, 0, 1.1, 0], backgroundColor: "#B45309", borderRadius: 4 },
+            { label: "Atmospheric Growth", data: [0, 7.9, 0, 4.4], backgroundColor: "#DC2626", borderRadius: 4 },
+            { label: "Ocean Sink", data: [0, 3.2, 0, 3.3], backgroundColor: "#0284C7", borderRadius: 4 },
+            { label: "Land Sink", data: [0, 1.9, 0, 3.1], backgroundColor: "#15803D", borderRadius: 4 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: "top", labels: { boxWidth: 11, font: { size: 10 } } }
+          },
+          scales: {
+            x: { stacked: true, ticks: { font: { size: 10 } } },
+            y: { stacked: true, title: { display: true, text: "Gt C / yr", font: { size: 11 } } }
+          }
+        }
+      });
+
+      charts.biomass = new Chart(document.getElementById("biomassChart").getContext("2d"), {
+        type: "bar",
+        data: {
+          labels: ["Plants (~82%)", "Bacteria (~13%)", "Fungi (~2.2%)", "Archaea (~1.3%)", "Protists (~0.7%)", "Animals (~0.4%)", "Viruses (~0.04%)"],
+          datasets: [{
+            label: "Global Biomass (Gt C)",
+            data: [450, 70, 12, 7, 4, 2, 0.2],
+            backgroundColor: ["#15803D", "#0F766E", "#B45309", "#D97706", "#0284C7", "#DC2626", "#64748B"],
+            borderRadius: 6
+          }]
+        },
+        options: {
+          indexAxis: "y",
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { title: { display: true, text: "Gigatonnes of Carbon (Gt C)", font: { size: 11 } } },
+            y: { ticks: { font: { size: 11 } } }
+          }
+        }
+      });
+
+      charts.pb = new Chart(document.getElementById("pbChart").getContext("2d"), {
+        type: "bar",
+        data: {
+          labels: [
+            "Climate (Forcing)",
+            "Biosphere (Extinction)",
+            "Biogeochem (P / N)",
+            "Freshwater Change",
+            "Land System Change",
+            "Ocean Acidification (2025)",
+            "Novel Entities",
+            "Stratospheric Ozone",
+            "Atmospheric Aerosols"
+          ],
+          datasets: [{
+            label: "Normalized Boundary Pressure (1.0 = Safe Limit)",
+            data: [2.97, 3.20, 2.94, 1.82, 1.64, 1.05, 2.20, 0.85, 0.63],
+            backgroundColor: [
+              "#DC2626", "#DC2626", "#DC2626", "#D97706", "#D97706", "#E11D48", "#B91C1C", "#15803D", "#0F766E"
+            ],
+            borderRadius: 5
+          }]
+        },
+        options: {
+          indexAxis: "y",
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: ctx => `Normalized Ratio: ${ctx.raw.toFixed(2)}× Safe Limit (${ctx.raw > 1 ? "BREACHED" : "SAFE"})`
+              }
+            }
+          },
+          scales: {
+            x: { beginAtZero: true, title: { display: true, text: "Multiple of Safe Boundary (1.0 = Threshold)", font: { size: 11 } } },
+            y: { ticks: { font: { size: 10 } } }
+          }
+        }
+      });
+
+      charts.tipping = new Chart(document.getElementById("tippingChart").getContext("2d"), {
+        type: "bar",
+        data: {
+          labels: REPORT_DATA.tippingElements.map(t => wrapLabel(t.name, 22)),
+          datasets: [{
+            label: "Central Warming Threshold (°C)",
+            data: REPORT_DATA.tippingElements.map(t => t.est),
+            backgroundColor: REPORT_DATA.tippingElements.map(t => t.est <= 1.55 ? "#DC2626" : (t.est <= 2.7 ? "#D97706" : "#0F766E")),
+            borderRadius: 4
+          }]
+        },
+        options: {
+          indexAxis: "y",
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                afterLabel: ctx => {
+                  const item = REPORT_DATA.tippingElements[ctx.dataIndex];
+                  return item ? `Range: ${item.min}–${item.max} °C | Timescale: ${item.time}` : "";
+                }
+              }
+            }
+          },
+          scales: {
+            x: { beginAtZero: true, max: 8.5, title: { display: true, text: "Global Warming Threshold (°C above 1850–1900)", font: { size: 11 } } },
+            y: { ticks: { font: { size: 9.5 } } }
+          }
+        }
+      });
+
+      charts.exo = new Chart(document.getElementById("exoChart").getContext("2d"), {
+        type: "bubble",
+        data: {
+          datasets: [
+            {
+              label: "Earth (Confirmed Biosphere)",
+              data: [{ x: 1.00, y: 1.00, r: 12 }],
+              backgroundColor: "#0F766E"
+            },
+            {
+              label: "Venus (Runaway Greenhouse, 92 bar)",
+              data: [{ x: 0.815, y: 0.95, r: 10 }],
+              backgroundColor: "#D97706"
+            },
+            {
+              label: "Mars (Cold Arid, 0.01 bar)",
+              data: [{ x: 0.107, y: 0.53, r: 7 }],
+              backgroundColor: "#C2410C"
+            },
+            {
+              label: "Mercury (Airless)",
+              data: [{ x: 0.055, y: 0.38, r: 6 }],
+              backgroundColor: "#64748B"
+            },
+            {
+              label: "TRAPPIST-1 e (HZ Rocky Target)",
+              data: [{ x: 0.692, y: 0.92, r: 9 }],
+              backgroundColor: "#0284C7"
+            },
+            {
+              label: "K2-18 b (Sub-Neptune / Hycean Debate)",
+              data: [{ x: 8.63, y: 2.61, r: 14 }],
+              backgroundColor: "#7C3AED"
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: "top", labels: { boxWidth: 10, font: { size: 10 } } }
+          },
+          scales: {
+            x: { type: "logarithmic", title: { display: true, text: "Planetary Mass (M⊕, log scale)", font: { size: 11 } } },
+            y: { beginAtZero: true, max: 3.1, title: { display: true, text: "Planetary Radius (R⊕)", font: { size: 11 } } }
+          }
+        }
+      });
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      filterChrono("ALL");
+      filterBulkParams("ALL");
+      updatePremInspector(7);
+      selectCycle("nitrogen");
+      renderPbTable();
+      renderMissions();
+      updateFutureTimeline(2);
+      renderFrontiers();
+      initCharts();
+    });
+  </script>
+</body>
+</html>
