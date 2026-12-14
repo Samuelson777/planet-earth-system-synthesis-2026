@@ -102,7 +102,7 @@ Yet Earth system science also demonstrates that planetary destabilization is not
 ## How to Cite
 
 ### APA Format
-> Samuelson, G. (2026). *Planet Earth: A Multidisciplinary Synthesis of Planetary Formation, Geodynamics, Fluid Envelopes, Biosphere Evolution, Anthropogenic Perturbations, and Deep-Time Habitability* [Preprint & Interactive Web Explorer]. GitHub / Zenodo. https://doi.org/<your-doi-here>
+> Samuelson, G. (2026). *Planet Earth: A Multidisciplinary Synthesis of Planetary Formation, Geodynamics, Fluid Envelopes, Biosphere Evolution, Anthropogenic Perturbations, and Deep-Time Habitability* [Preprint & Interactive Web Explorer]. GitHub / Zenodo. https://doi.org/10.13140/RG.2.2.11718.72009
 
 ### BibTeX
 ```bibtex
@@ -122,4 +122,4 @@ Yet Earth system science also demonstrates that planetary destabilization is not
 ## License
 
 * **Manuscript, Figures & Documentation:** Recommended under [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/).
-* **Interactive Website (`index.html`):** Recommended under the [MIT License](https://opensource.org/licenses/MIT).
+* **Interactive Website (`index.html`):** Recommended under the [MIT License](https://github.com/Samuelson777/planet-earth-system-synthesis-2026/blob/main/LICENSE).
